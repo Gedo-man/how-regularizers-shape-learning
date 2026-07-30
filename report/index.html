@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>ML Ablation Laboratory - Experiment Running</title>
+  <style>
+    :root { color-scheme: light; --ink: #173b49; --paper: #f4efe3; --gold: #d9a62e; }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(23,59,73,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(23,59,73,.05) 1px, transparent 1px),
+        var(--paper);
+      background-size: 36px 36px;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    main {
+      width: min(800px, calc(100% - 32px));
+      padding: clamp(32px, 8vw, 80px);
+      border: 1px solid var(--ink);
+      background: rgba(250,247,239,.94);
+      box-shadow: 14px 14px var(--gold);
+    }
+    p:first-child {
+      margin: 0;
+      color: #e76f51;
+      font: 700 12px/1.4 monospace;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 24px 0; font-size: clamp(48px, 9vw, 88px); line-height: .95; font-weight: 500; }
+    p { font-size: 20px; line-height: 1.5; }
+    code { font-size: 15px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p>Public run status</p>
+    <h1>The 30-epoch experiment is running.</h1>
+    <p>The RTX 4070 is executing 5 conditions x 3 seeds. Each completed epoch is flushed to <code>results/full/training_log.csv</code>.</p>
+    <p>This page will be replaced only after all 450 epoch records pass completeness checks, statistical analysis, and static-site validation.</p>
+  </main>
+</body>
+</html>

@@ -102,11 +102,17 @@ publishes the already generated static report.
 ## Publish as a Hugging Face Static Space
 
 Create a public Space with **Static HTML** as the SDK, then upload the
-contents of `report/`. The generated `report/README.md` already contains
-the required `sdk: static` metadata.
+complete selected project with:
+
+```bash
+.venv/bin/python scripts/publish_hf.py
+```
 
 The same static files can therefore be hosted on both GitHub Pages and
-Hugging Face without maintaining two web applications.
+Hugging Face without maintaining two web applications. The publish
+script uses `HF_TOKEN` when set; otherwise it asks Git's existing
+credential helper for the Hugging Face token. It never writes a token
+into the repository.
 
 ## Experimental discipline
 
