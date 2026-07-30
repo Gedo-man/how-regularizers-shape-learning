@@ -3,49 +3,265 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>ML Ablation Laboratory - Experiment Running</title>
+  <meta name="description" content="A reproducible CIFAR-10 ablation study built from public training logs.">
+  <title>ML Ablation Laboratory</title>
   <style>
-    :root { color-scheme: light; --ink: #173b49; --paper: #f4efe3; --gold: #d9a62e; }
+    :root {
+      --ink: #173b49;
+      --paper: #f4efe3;
+      --paper-deep: #e9dfca;
+      --accent: #e76f51;
+      --gold: #d9a62e;
+      --teal: #2a9d8f;
+      --line: rgba(23, 59, 73, .22);
+    }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
-      min-height: 100vh;
       margin: 0;
-      display: grid;
-      place-items: center;
       color: var(--ink);
       background:
-        linear-gradient(rgba(23,59,73,.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(23,59,73,.05) 1px, transparent 1px),
+        linear-gradient(rgba(23,59,73,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(23,59,73,.045) 1px, transparent 1px),
         var(--paper);
       background-size: 36px 36px;
       font-family: Georgia, "Times New Roman", serif;
     }
-    main {
-      width: min(800px, calc(100% - 32px));
-      padding: clamp(32px, 8vw, 80px);
-      border: 1px solid var(--ink);
-      background: rgba(250,247,239,.94);
-      box-shadow: 14px 14px var(--gold);
+    a { color: inherit; }
+    .shell { width: min(1180px, calc(100% - 40px)); margin: auto; }
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(244,239,227,.94); border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
     }
-    p:first-child {
-      margin: 0;
-      color: #e76f51;
-      font: 700 12px/1.4 monospace;
-      letter-spacing: .14em;
-      text-transform: uppercase;
+    nav .shell {
+      min-height: 68px; display: flex; align-items: center; gap: 28px;
     }
-    h1 { margin: 24px 0; font-size: clamp(48px, 9vw, 88px); line-height: .95; font-weight: 500; }
-    p { font-size: 20px; line-height: 1.5; }
-    code { font-size: 15px; }
+    .brand { margin-right: auto; font-weight: 700; }
+    nav a { font: 700 13px/1.2 Arial, sans-serif; text-decoration: none; }
+    .run-tag {
+      border: 1px solid var(--line); padding: 9px 12px;
+      font: 12px/1 monospace; letter-spacing: .06em;
+    }
+    .hero {
+      min-height: 670px; display: grid; grid-template-columns: 1.55fr .75fr;
+      gap: 70px; align-items: center; padding: 90px 0 70px;
+    }
+    .eyebrow {
+      color: var(--accent); font: 700 12px/1.4 monospace;
+      letter-spacing: .18em; text-transform: uppercase;
+    }
+    h1 {
+      font-size: clamp(58px, 8vw, 112px); line-height: .88;
+      letter-spacing: -.055em; margin: 22px 0 32px; font-weight: 500;
+    }
+    .lede { max-width: 760px; font-size: 25px; line-height: 1.45; color: #54717b; }
+    .actions { display: flex; gap: 18px; align-items: center; margin-top: 34px; }
+    .button {
+      display: inline-block; background: var(--ink); color: white;
+      padding: 15px 20px; text-decoration: none; font: 700 14px Arial, sans-serif;
+    }
+    .text-link { font-weight: 700; }
+    .run-card { background: #f8f4eb; border: 1px solid var(--ink); box-shadow: 14px 14px var(--gold); }
+    .run-card header { padding: 14px 18px; border-bottom: 1px solid var(--line); font: 12px monospace; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; }
+    .stat { padding: 22px 20px; border-bottom: 1px solid var(--line); }
+    .stat:nth-child(odd) { border-right: 1px solid var(--line); }
+    .stat span { display: block; font: 11px Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #69828c; }
+    .stat strong { display: block; font-size: 44px; font-weight: 500; margin-top: 7px; }
+    .finding { padding: 24px 20px; }
+    .finding b { display: block; color: var(--accent); font: 700 11px Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 12px; }
+    .finding p { font-size: 19px; line-height: 1.45; margin: 0; }
+    .warning { background: var(--gold); padding: 22px 0; border-block: 1px solid var(--ink); }
+    .warning .shell { display: grid; grid-template-columns: 130px 1fr auto; gap: 24px; align-items: center; }
+    .warning strong { font-size: 20px; }
+    .warning span { font: 11px monospace; text-transform: uppercase; }
+    section { padding: 90px 0; border-bottom: 1px solid var(--line); }
+    .section-head { display: grid; grid-template-columns: 110px 1fr; gap: 30px; margin-bottom: 42px; }
+    .section-no { font: 700 13px monospace; color: var(--accent); }
+    h2 { font-size: clamp(40px, 5vw, 72px); line-height: 1; letter-spacing: -.04em; margin: 0; font-weight: 500; }
+    .conditions { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--line); }
+    .condition { padding: 24px 18px; min-height: 205px; border-right: 1px solid var(--line); background: rgba(248,244,235,.72); }
+    .condition:last-child { border: 0; }
+    .condition-index { color: var(--accent); font: 12px monospace; }
+    .condition h3 { font-size: 21px; margin: 26px 0 10px; }
+    .condition p { min-height: 48px; line-height: 1.35; color: #58717a; }
+    .condition code { font-size: 10px; }
+    .visual {
+      background: #fffdf7; border: 1px solid var(--line); padding: 18px;
+      box-shadow: 10px 10px var(--paper-deep);
+    }
+    .visual img { display: block; width: 100%; height: auto; }
+    .visual figcaption { padding: 14px 6px 2px; font: 12px/1.5 Arial, sans-serif; color: #607781; }
+    .visual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); background: #faf7ef; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th { background: var(--ink); color: white; text-align: left; font: 700 11px Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    th, td { padding: 15px 16px; border-bottom: 1px solid var(--line); }
+    td { font: 15px/1.3 Arial, sans-serif; }
+    .dot { width: 10px; height: 10px; display: inline-block; border-radius: 50%; margin-right: 10px; }
+    .verdict { display: inline-block; padding: 5px 8px; font: 700 10px Arial, sans-serif; text-transform: uppercase; }
+    .verdict.yes { background: #cce7df; }
+    .verdict.no { background: #eadfc8; }
+    .method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .method-card { border-top: 4px solid var(--accent); background: #faf7ef; padding: 24px; }
+    .method-card h3 { font-size: 22px; margin-top: 0; }
+    .method-card p { line-height: 1.55; color: #526c76; }
+    .downloads { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .downloads a { border: 1px solid var(--ink); padding: 11px 14px; font: 700 12px Arial, sans-serif; text-decoration: none; background: #faf7ef; }
+    footer { padding: 34px 0 50px; font: 12px/1.6 monospace; }
+    @media (max-width: 900px) {
+      nav a:not(.brand) { display: none; }
+      .hero { grid-template-columns: 1fr; gap: 40px; min-height: auto; padding-top: 70px; }
+      .conditions { grid-template-columns: 1fr 1fr; }
+      .condition { border-bottom: 1px solid var(--line); }
+      .visual-grid, .method-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 24px, 1180px); }
+      h1 { font-size: 56px; }
+      .lede { font-size: 20px; }
+      .actions { align-items: flex-start; flex-direction: column; }
+      .warning .shell { grid-template-columns: 1fr; gap: 8px; }
+      .section-head { grid-template-columns: 1fr; gap: 12px; }
+      .conditions { grid-template-columns: 1fr; }
+      .condition { min-height: 0; border-right: 0; }
+    }
   </style>
 </head>
 <body>
+  <nav>
+    <div class="shell">
+      <a class="brand" href="#">ML / Ablation Laboratory</a>
+      <a href="#experiment">Experiment</a>
+      <a href="#results">Results</a>
+      <a href="#dynamics">Dynamics</a>
+      <a href="#method">Method</a>
+      <span class="run-tag">30 EPOCHS / 3 SEEDS</span>
+    </div>
+  </nav>
+
   <main>
-    <p>Public run status</p>
-    <h1>The 30-epoch experiment is running.</h1>
-    <p>The RTX 4070 is executing 5 conditions x 3 seeds. Each completed epoch is flushed to <code>results/full/training_log.csv</code>.</p>
-    <p>This page will be replaced only after all 450 epoch records pass completeness checks, statistical analysis, and static-site validation.</p>
+    <div class="shell hero">
+      <div>
+        <p class="eyebrow">CIFAR-10 / controlled regularization study</p>
+        <h1>Do the settings help, or did one seed get lucky?</h1>
+        <p class="lede">A log-first ablation of dropout, weight decay, label smoothing, and normalization. Every visual on this page is generated from the public epoch log.</p>
+        <div class="actions">
+          <a class="button" href="#results">Inspect the evidence</a>
+          <a class="text-link" href="data/training_log.csv">Download the complete log</a>
+        </div>
+      </div>
+      <aside class="run-card">
+        <header>RUN REPORT / 2026-07-30 22:10 UTC</header>
+        <div class="stats">
+          <div class="stat"><span>Conditions</span><strong>5</strong></div>
+          <div class="stat"><span>Seeds each</span><strong>3</strong></div>
+          <div class="stat"><span>Total runs</span><strong>15</strong></div>
+          <div class="stat"><span>Epoch records</span><strong>450</strong></div>
+        </div>
+        <div class="finding">
+          <b>Result in one sentence</b>
+          <p>Weight decay leads numerically at 91.18% (+1.14 percentage points versus baseline); Holm-adjusted p = 0.0038.</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="warning">
+      <div class="shell">
+        <strong>Read this first.</strong>
+        <div>Three seeds are enough to demonstrate variance-aware analysis, but five or more would support tighter uncertainty estimates.</div>
+        <span>Scope is part of the result.</span>
+      </div>
+    </div>
+
+    <section id="experiment">
+      <div class="shell">
+        <div class="section-head">
+          <span class="section-no">01 / DESIGN</span>
+          <h2>One controlled change per condition.</h2>
+        </div>
+        <div class="conditions"><article class='condition'><span class='condition-index'>01</span><h3>Baseline</h3><p>Reference: BatchNorm, no added regularizer</p><code>30 epochs x 3 seeds</code></article>
+<article class='condition'><span class='condition-index'>02</span><h3>Dropout</h3><p>Dropout p = 0.20</p><code>30 epochs x 3 seeds</code></article>
+<article class='condition'><span class='condition-index'>03</span><h3>GroupNorm</h3><p>BatchNorm replaced by GroupNorm</p><code>30 epochs x 3 seeds</code></article>
+<article class='condition'><span class='condition-index'>04</span><h3>Label smoothing</h3><p>Label smoothing epsilon = 0.10</p><code>30 epochs x 3 seeds</code></article>
+<article class='condition'><span class='condition-index'>05</span><h3>Weight decay</h3><p>Weight decay = 5e-4</p><code>30 epochs x 3 seeds</code></article></div>
+      </div>
+    </section>
+
+    <section id="results">
+      <div class="shell">
+        <div class="section-head">
+          <span class="section-no">02 / RESULT</span>
+          <h2>Point estimates are not enough.</h2>
+        </div>
+        <figure class="visual">
+          <img src="assets/accuracy_summary.png" alt="Mean final test accuracy with 95 percent confidence intervals">
+          <figcaption>Error bars are Student-t 95% confidence intervals across seeds, not uncertainty across test examples.</figcaption>
+        </figure>
+        <div class="table-wrap" style="margin-top:38px">
+          <table>
+            <thead><tr><th>Condition</th><th>Seeds</th><th>Mean accuracy</th><th>95% CI half-width</th><th>Generalization gap</th></tr></thead>
+            <tbody><tr><td><span class='dot' style='background:#d9a62e'></span>Weight decay</td><td>3</td><td>91.18%</td><td>+/- 0.32 pp</td><td>6.68 pp</td></tr>
+<tr><td><span class='dot' style='background:#2a9d8f'></span>Label smoothing</td><td>3</td><td>90.44%</td><td>+/- 0.27 pp</td><td>7.15 pp</td></tr>
+<tr><td><span class='dot' style='background:#173b49'></span>Baseline</td><td>3</td><td>90.04%</td><td>+/- 0.16 pp</td><td>7.85 pp</td></tr>
+<tr><td><span class='dot' style='background:#e76f51'></span>Dropout</td><td>3</td><td>88.60%</td><td>+/- 1.23 pp</td><td>5.35 pp</td></tr>
+<tr><td><span class='dot' style='background:#8c5e3c'></span>GroupNorm</td><td>3</td><td>85.12%</td><td>+/- 2.08 pp</td><td>5.93 pp</td></tr></tbody>
+          </table>
+        </div>
+        <h3 style="font-size:30px;margin-top:54px">Comparisons against baseline</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Condition</th><th>Mean difference</th><th>Raw p</th><th>Holm-adjusted p</th><th>At alpha = 0.05</th></tr></thead>
+            <tbody><tr><td>Dropout</td><td>-1.44 pp</td><td>0.0353</td><td>0.0353</td><td><span class='verdict yes'>distinguishable</span></td></tr>
+<tr><td>GroupNorm</td><td>-4.92 pp</td><td>0.0092</td><td>0.0272</td><td><span class='verdict yes'>distinguishable</span></td></tr>
+<tr><td>Label smoothing</td><td>+0.40 pp</td><td>0.0091</td><td>0.0272</td><td><span class='verdict yes'>distinguishable</span></td></tr>
+<tr><td>Weight decay</td><td>+1.14 pp</td><td>0.0010</td><td>0.0038</td><td><span class='verdict yes'>distinguishable</span></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="dynamics">
+      <div class="shell">
+        <div class="section-head">
+          <span class="section-no">03 / DYNAMICS</span>
+          <h2>Watch the actual learning curves.</h2>
+        </div>
+        <div class="visual-grid">
+          <figure class="visual">
+            <img src="assets/training_trajectories.png" alt="Test accuracy trajectories across epochs">
+            <figcaption>The line is the seed mean; the band spans the minimum and maximum observed seeds.</figcaption>
+          </figure>
+          <figure class="visual">
+            <img src="assets/training.gif" alt="Animated test accuracy trajectories">
+            <figcaption>The animation reveals one logged epoch at a time. It is generated from the same CSV, not simulated data.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="method">
+      <div class="shell">
+        <div class="section-head">
+          <span class="section-no">04 / METHOD</span>
+          <h2>What makes the comparison defensible.</h2>
+        </div>
+        <div class="method-grid">
+          <article class="method-card"><h3>Controlled configs</h3><p>The architecture, optimizer, augmentation, epoch count, and seeds are fixed. Each treatment changes exactly one regularization or normalization choice.</p></article>
+          <article class="method-card"><h3>Clean evaluation</h3><p>Train accuracy is recomputed in evaluation mode without augmentation or dropout. The generalization gap is therefore train accuracy minus test accuracy under clean transforms.</p></article>
+          <article class="method-card"><h3>Seed-aware inference</h3><p>Means use Student-t confidence intervals. Welch tests compare seed distributions against baseline, and Holm correction controls the family of four comparisons.</p></article>
+        </div>
+        <div class="downloads">
+          <a href="data/training_log.csv">training_log.csv</a>
+          <a href="data/run_summary.csv">run_summary.csv</a>
+          <a href="data/summary.csv">summary.csv</a>
+          <a href="data/comparison.csv">comparison.csv</a>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer><div class="shell">Generated from results/full/training_log.csv / 2026-07-30 22:10 UTC<br>No server, database, notebook runtime, or JavaScript framework is required.</div></footer>
 </body>
 </html>
