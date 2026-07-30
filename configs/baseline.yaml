@@ -1,0 +1,12 @@
+# Baseline: no regularization beyond standard augmentation, BatchNorm.
+# Every other config in this folder changes exactly ONE thing relative
+# to this file. Keep it that way — that's what makes each comparison
+# interpretable instead of confounded.
+num_classes: 10
+norm_type: batchnorm
+dropout_p: 0.0
+weight_decay: 0.0
+label_smoothing: 0.0
+aug_strength: standard
+lr: 0.1
+batch_size: 128

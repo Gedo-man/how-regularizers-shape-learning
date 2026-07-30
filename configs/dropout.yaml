@@ -1,0 +1,9 @@
+# Same as baseline.yaml, with dropout_p: 0.0 -> 0.2. That's the only change.
+num_classes: 10
+norm_type: batchnorm
+dropout_p: 0.2
+weight_decay: 0.0
+label_smoothing: 0.0
+aug_strength: standard
+lr: 0.1
+batch_size: 128

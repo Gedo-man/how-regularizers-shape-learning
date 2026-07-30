@@ -1,0 +1,11 @@
+# Same as baseline.yaml, with norm_type: batchnorm -> groupnorm. That's the only change.
+# Relevant because GroupNorm's behavior doesn't depend on batch size the
+# way BatchNorm's does -- worth knowing which one your setup actually needs.
+num_classes: 10
+norm_type: groupnorm
+dropout_p: 0.0
+weight_decay: 0.0
+label_smoothing: 0.0
+aug_strength: standard
+lr: 0.1
+batch_size: 128
