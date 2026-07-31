@@ -25,6 +25,11 @@ training -> compact run artifacts -> aggregate CSV -> report/
 There is no web server, database, React application, or notebook runtime.
 The static report is ordinary HTML, PNG, GIF, and CSV.
 
+`report/model-3d.html` is a dependency-free interactive Canvas explorer of the
+complete `AblationResNet`: orbit/zoom controls, selectable residual stages,
+exact tensor shapes and parameter counts, variant explanations, and animated
+forward and backward signal paths.
+
 ## V2 study design
 
 The frozen plan is

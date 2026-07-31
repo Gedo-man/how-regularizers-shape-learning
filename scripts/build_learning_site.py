@@ -757,7 +757,7 @@ def main():
       <h3>The key derivative</h3>
       <div class="equation">p_k = exp(z_k) / sum_j exp(z_j)<br>L = -log(p_y)<br>dL/dz_k = p_k - 1[k = y]<br>dL/dW = (p - y_one_hot) h^T</div>
       <p>The executed notebook verifies the loss against PyTorch, compares every logit derivative with autograd, checks one actual CNN weight by centered finite differences, and animates 30 real final-layer gradient steps.</p>
-      <div class="downloads"><a href="notebooks/one_step_math.html">Open executed math notebook</a><a href="assets/training_loop_manim.mp4">Download Manim animation</a><a href="data/learning_analysis_plan.md">Read frozen analysis plan</a></div>
+      <div class="downloads"><a href="model-3d.html">Explore the model in interactive 3D</a><a href="notebooks/one_step_math.html">Open executed math notebook</a><a href="assets/training_loop_manim.mp4">Download Manim animation</a><a href="data/learning_analysis_plan.md">Read frozen analysis plan</a></div>
     </div></section>
 
     <section id="evidence"><div class="shell">

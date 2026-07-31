@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Interactive 3D AblationResNet</title>
+  <style>
+    :root{--bg:#101820;--paper:#f3ead7;--muted:#8fa1a8;--blue:#35a9c5;--gold:#d5a638;--brown:#ad6841;--rust:#8f4935;--panel:#17242d;--line:#344650}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--paper);font-family:"Trebuchet MS",sans-serif;overflow:hidden}
+    canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab} canvas:active{cursor:grabbing}
+    .top{position:fixed;left:24px;top:20px;z-index:2;pointer-events:none}.kicker{color:var(--gold);font:700 11px monospace;letter-spacing:.16em}.top h1{font:500 clamp(26px,4vw,51px)/.95 Georgia,serif;margin:9px 0}.top p{margin:0;color:var(--muted);font-size:13px}
+    .controls{position:fixed;left:24px;bottom:22px;z-index:3;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 48px)}
+    button,select{border:1px solid var(--line);background:rgba(23,36,45,.94);color:var(--paper);padding:10px 13px;font:700 11px monospace;letter-spacing:.04em}button:hover,button.active{border-color:var(--blue);color:var(--blue)}
+    .panel{position:fixed;z-index:2;right:22px;top:22px;width:min(340px,calc(100% - 44px));background:rgba(23,36,45,.94);border:1px solid var(--line);padding:18px;backdrop-filter:blur(8px)}
+    .panel b{font:11px monospace;color:var(--blue)}.panel h2{font:500 27px Georgia,serif;margin:8px 0}.shape{color:var(--gold);font:16px monospace}.panel p{color:#bdc8ca;line-height:1.45;font-size:13px}.facts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-top:14px}.fact{padding:12px 4px;border-bottom:1px solid var(--line)}.fact:nth-child(odd){border-right:1px solid var(--line)}.fact span{display:block;color:var(--muted);font:10px monospace;text-transform:uppercase}.fact strong{display:block;margin-top:5px;font:15px monospace}.ops{color:#d8cbb4;font:12px/1.6 monospace;margin-top:12px}.hint{position:fixed;bottom:76px;left:24px;color:var(--muted);font:11px monospace;pointer-events:none}
+    .legend{position:fixed;left:24px;top:142px;z-index:2;color:var(--muted);font:11px/1.8 monospace;pointer-events:none}.dot{display:inline-block;width:8px;height:8px;margin-right:7px}
+    @media(max-width:760px){.panel{top:auto;bottom:92px;right:12px;width:calc(100% - 24px);padding:12px}.panel p,.ops,.facts{display:none}.top{left:14px;top:12px}.legend{display:none}.controls{left:12px;bottom:14px;max-width:calc(100% - 24px)}.hint{display:none}button,select{padding:9px 10px}}
+  </style>
+</head>
+<body>
+  <canvas id="scene" aria-label="Interactive three-dimensional diagram of AblationResNet"></canvas>
+  <header class="top"><div class="kicker">LIVE ARCHITECTURE / CIFAR-10</div><h1>AblationResNet in 3D</h1><p>Drag to orbit · wheel/pinch to zoom · click a layer</p></header>
+  <div class="legend"><div><i class="dot" style="background:var(--brown)"></i>spatial tensor</div><div><i class="dot" style="background:var(--blue)"></i>selected / signal</div><div><i class="dot" style="background:var(--gold)"></i>residual shortcut</div></div>
+  <aside class="panel" id="panel"></aside>
+  <div class="hint" id="hint">Forward pass is idle. Select a layer or run the animation.</div>
+  <div class="controls">
+    <button id="forward">▶ Forward</button><button id="backward">↶ Backprop</button><button id="reset">Reset view</button>
+    <select id="variant" aria-label="Regularization variant"><option value="baseline">Baseline / BatchNorm</option><option value="dropout">Dropout p=0.2</option><option value="groupnorm">GroupNorm</option><option value="none">No normalization</option></select>
+  </div>
+<script>
+const layers=[
+ {id:'input',name:'Input image',shape:'3 × 32 × 32',params:0,ops:'CIFAR-10 RGB tensor',role:'Each pixel contributes three measured channel intensities.',x:-6.4,w:.55,h:3.0,d:3.0,color:'#8f4935'},
+ {id:'stem',name:'Stem',shape:'64 × 32 × 32',params:1856,paramsNone:1728,ops:'3×3 Conv, stride 1 → Norm → ReLU',role:'Creates 64 local feature channels while preserving spatial resolution.',x:-4.8,w:.75,h:3.0,d:3.0,color:'#ad6841'},
+ {id:'layer1',name:'Residual stage 1',shape:'64 × 32 × 32',params:73984,paramsNone:73728,ops:'[3×3 Conv → Norm → ReLU → 3×3 Conv → Norm] + identity → ReLU',role:'Refines features. The identity shortcut lets information and gradients bypass two convolutions.',x:-2.8,w:1.25,h:3.0,d:3.0,color:'#b87545',residual:true},
+ {id:'layer2',name:'Residual stage 2',shape:'128 × 16 × 16',params:230144,paramsNone:229376,ops:'3×3 Conv stride 2 → Norm → ReLU → 3×3 Conv → Norm; 1×1 shortcut',role:'Halves width and height while doubling channels. The projected shortcut aligns both shape and channel count.',x:-.2,w:1.35,h:2.15,d:2.15,color:'#bf7c43',residual:true},
+ {id:'layer3',name:'Residual stage 3',shape:'256 × 8 × 8',params:919040,paramsNone:917504,ops:'3×3 Conv stride 2 → Norm → ReLU → 3×3 Conv → Norm; 1×1 shortcut',role:'Builds high-level features. This stage contains about 75% of all trainable parameters.',x:2.6,w:1.5,h:1.5,d:1.5,color:'#c58d43',residual:true},
+ {id:'pool',name:'Global average pool',shape:'256',params:0,ops:'AdaptiveAvgPool2d(1) → flatten',role:'Averages every 8×8 feature map into one number, producing a 256-dimensional representation.',x:4.8,w:.5,h:1.15,d:1.15,color:'#d5a638'},
+ {id:'fc',name:'Classifier',shape:'10 logits',params:2570,ops:'z = Wh + b; W ∈ R^(10×256)',role:'Maps the learned representation to one unnormalized score for each CIFAR-10 class.',x:6.25,w:.5,h:1.7,d:.65,color:'#35a9c5'},
+ {id:'loss',name:'Cross-entropy',shape:'1 scalar',params:0,ops:'p = softmax(z); L = −log p_y',role:'Converts ten logits and the true label into the scalar objective differentiated by backpropagation.',x:7.65,w:.42,h:.75,d:.75,color:'#6baa75'}
+];
+const baselineTotal=1227594,canvas=document.querySelector('#scene'),ctx=canvas.getContext('2d'),panel=document.querySelector('#panel'),hint=document.querySelector('#hint');
+let yaw=-.38,pitch=.24,zoom=75,selected=0,pulse=-1,mode='idle',animToken=0,drag=null,variant='baseline';
+const variantText={baseline:'BatchNorm learns channel scale and shift and uses batch statistics.',dropout:'Dropout2d p=0.2 is inserted after the first activation inside every residual block.',groupnorm:'GroupNorm uses 8 groups and does not depend on batch statistics.',none:'Normalization modules become identities; their trainable scale and shift parameters disappear.'};
+function resize(){const r=window.devicePixelRatio||1;canvas.width=innerWidth*r;canvas.height=innerHeight*r;ctx.setTransform(r,0,0,r,0,0);draw()} addEventListener('resize',resize);
+function rotate(p){let [x,y,z]=p;let cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);let x1=x*cy-z*sy,z1=x*sy+z*cy;return [x1,y*cp-z1*sp,y*sp+z1*cp]}
+function project(p){const [x,y,z]=rotate(p),scale=zoom*(8/(8+z*.13));return [innerWidth*.49+x*scale,innerHeight*.54-y*scale,z]}
+function vertices(L){let x=L.x,y=0,z=0,w=L.w/2,h=L.h/2,d=L.d/2;return [[x-w,-h,-d],[x+w,-h,-d],[x+w,h,-d],[x-w,h,-d],[x-w,-h,d],[x+w,-h,d],[x+w,h,d],[x-w,h,d]].map(project)}
+const faces=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[3,2,6,7],[1,2,6,5],[0,3,7,4]];
+function shade(hex,k){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return `rgb(${Math.min(255,r*k)},${Math.min(255,g*k)},${Math.min(255,b*k)})`}
+function line3(a,b,color,width=2,dash=[]){let A=project(a),B=project(b);ctx.beginPath();ctx.setLineDash(dash);ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();ctx.setLineDash([])}
+function box(L,index){let v=vertices(L),active=index===selected||index===pulse;let ordered=faces.map((f,i)=>({f,i,z:f.reduce((s,j)=>s+v[j][2],0)/4})).sort((a,b)=>a.z-b.z);for(const q of ordered){ctx.beginPath();q.f.forEach((j,k)=>k?ctx.lineTo(v[j][0],v[j][1]):ctx.moveTo(v[j][0],v[j][1]));ctx.closePath();ctx.fillStyle=shade(active?'#35a9c5':L.color,.62+q.i*.075);ctx.globalAlpha=.82;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=active?'#bdeeff':'#263b46';ctx.lineWidth=active?2.2:1;ctx.stroke()}let c=project([L.x,L.h/2+.3,0]);ctx.fillStyle=active?'#d8f7ff':'#f3ead7';ctx.font='12px monospace';ctx.textAlign='center';ctx.fillText(L.name,c[0],c[1])}
+function residual(L){let a=L.x-L.w/2-.1,b=L.x+L.w/2+.1,y=L.h/2+.46;line3([a,y,0],[a,y+.42,0],'#d5a638',2);line3([a,y+.42,0],[b,y+.42,0],'#d5a638',2);line3([b,y+.42,0],[b,y,0],'#d5a638',2)}
+function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);let grad=ctx.createRadialGradient(innerWidth*.5,innerHeight*.5,20,innerWidth*.5,innerHeight*.5,innerWidth*.65);grad.addColorStop(0,'#172730');grad.addColorStop(1,'#0c1319');ctx.fillStyle=grad;ctx.fillRect(0,0,innerWidth,innerHeight);for(let i=0;i<layers.length-1;i++)line3([layers[i].x+layers[i].w/2,0,0],[layers[i+1].x-layers[i+1].w/2,0,0],mode==='backward'?'#d5a638':'#40606c',mode==='idle'?2:3);layers.forEach((L,i)=>{box(L,i);if(L.residual)residual(L)})}
+function show(i){selected=i;let L=layers[i],total=variant==='none'?1224906:baselineTotal,params=variant==='none'&&L.paramsNone!==undefined?L.paramsNone:L.params,pct=params?`${(100*params/total).toFixed(1)}%`:'0%';panel.innerHTML=`<b>${String(i+1).padStart(2,'0')} / ${layers.length}</b><h2>${L.name}</h2><div class="shape">${L.shape}</div><p>${L.role}</p><div class="facts"><div class="fact"><span>Parameters</span><strong>${params.toLocaleString()}</strong></div><div class="fact"><span>Share of model</span><strong>${pct}</strong></div><div class="fact"><span>Total model</span><strong>${total.toLocaleString()}</strong></div><div class="fact"><span>Variant</span><strong>${variant}</strong></div></div><div class="ops">${L.ops}<br><br>${variantText[variant]}</div>`;draw()}
+async function animate(direction){animToken++;let token=animToken,seq=direction==='forward'?[0,1,2,3,4,5,6,7]:[7,6,5,4,3,2,1,0];mode=direction;hint.textContent=direction==='forward'?'Activations move from measurements to loss.':'Gradients move from loss back toward every trainable parameter.';for(const i of seq){if(token!==animToken)return;pulse=i;show(i);await new Promise(r=>setTimeout(r,650))}pulse=-1;mode='idle';hint.textContent='One pass complete. Change the variant or inspect any layer.';draw()}
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*.006;pitch=Math.max(-.7,Math.min(.7,drag.pitch+(e.clientY-drag.y)*.005));draw()});canvas.addEventListener('pointerup',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6){let best=0,dist=1e9;layers.forEach((L,i)=>{let p=project([L.x,0,0]),d=Math.hypot(e.clientX-p[0],e.clientY-p[1]);if(d<dist){dist=d;best=i}});if(dist<100)show(best)}drag=null});canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(38,Math.min(125,zoom-e.deltaY*.08));draw()},{passive:false});
+document.querySelector('#forward').onclick=()=>animate('forward');document.querySelector('#backward').onclick=()=>animate('backward');document.querySelector('#reset').onclick=()=>{animToken++;yaw=-.38;pitch=.24;zoom=75;pulse=-1;mode='idle';show(0)};document.querySelector('#variant').onchange=e=>{variant=e.target.value;show(selected)};
+resize();show(0);
+</script>
+</body>
+</html>
