@@ -36,6 +36,11 @@ activation files with `scripts/export_resnet50_activations.py`; exact logits,
 probabilities, source attribution, and stem weights are retained in the
 manifest.
 
+`report/resnet50-3d.html` is the companion interactive journey: a rotatable
+full-model scene with the stem, all 16 residual bottlenecks, real activation
+textures, expandable internal operations, camera-following signal travel, and
+the final ImageNet prediction funnel.
+
 ## V2 study design
 
 The frozen plan is
