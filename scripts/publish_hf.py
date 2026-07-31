@@ -26,6 +26,7 @@ PUBLIC_FILES = [
     "scripts/analyze_representations.py",
     "scripts/run_learning_study.py",
     "scripts/run_and_publish_learning_study.sh",
+    "scripts/launch_learning_study.sh",
     "scripts/publish_hf.py",
     "tests/**",
     "notebooks/*.ipynb",
