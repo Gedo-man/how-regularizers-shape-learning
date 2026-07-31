@@ -91,6 +91,12 @@ silently deleted or treated as complete.
 The public site receives aggregate CSV files and generated visuals. Local
 checkpoints and full per-example arrays are not published.
 
+The post-freeze
+[`probe_convergence_audit.md`](experiments/regularization/probe_convergence_audit.md)
+documents a numerical correction to 33 seed-0 ten-class probes that originally
+reached the optimizer limit. All reported probes now converge; this does not
+remove the larger limitation that checkpoint probes use only one seed.
+
 The executed notebook
 [`notebooks/04_one_step_math.ipynb`](notebooks/04_one_step_math.ipynb) opens one
 real CIFAR-10 update: logits, softmax, cross-entropy, `dL/dz = p-y`, a numerical

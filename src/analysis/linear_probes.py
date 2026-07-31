@@ -1,7 +1,10 @@
 """Linear accessibility tests for coarse and fine labels."""
 
+import warnings
+
 import numpy as np
 import torch
+from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -62,11 +65,17 @@ def fit_linear_probe(
             solver="lbfgs",
         ),
     )
-    probe.fit(train_features, train_targets)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", ConvergenceWarning)
+        probe.fit(train_features, train_targets)
+    converged = not any(
+        issubclass(warning.category, ConvergenceWarning) for warning in caught
+    )
     return {
         "train_accuracy": float(probe.score(train_features, train_targets)),
         "evaluation_accuracy": float(
             probe.score(evaluation_features, evaluation_targets)
         ),
         "iterations": int(np.max(probe[-1].n_iter_)),
+        "converged": converged,
     }

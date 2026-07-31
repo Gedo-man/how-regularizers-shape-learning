@@ -20,6 +20,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.animation import FuncAnimation, PillowWriter
+from matplotlib.lines import Line2D
 from torchvision import datasets
 
 from data import CIFAR10_CLASSES
@@ -149,7 +150,7 @@ def save_mechanism_plot(log, path):
         log.groupby(["config", "epoch"])
         .agg(
             norm=("parameter_l2_norm", "mean"),
-            separation=("clean_train_pooled_separation", "mean"),
+            separation=("validation_pooled_separation", "mean"),
             ece=("validation_ece", "mean"),
             margin=("validation_mean_margin", "mean"),
         )
@@ -315,6 +316,17 @@ def save_probe_plot(results_dir, path):
     if not source.exists():
         return False
     probes = pd.read_csv(source)
+    convergence_columns = ["coarse_converged", "fine_converged"]
+    if not set(convergence_columns).issubset(probes.columns):
+        raise ValueError(
+            "representation results do not record probe convergence; "
+            "rerun scripts/analyze_representations.py"
+        )
+    if not probes[convergence_columns].astype(bool).all().all():
+        raise ValueError(
+            "representation results contain non-converged probes; "
+            "the report will not publish them"
+        )
     pooled = probes[probes["layer"] == "pooled"]
     baseline_final = probes[
         (probes["config"] == "baseline") & (probes["epoch"] == 30)
@@ -330,7 +342,6 @@ def save_probe_plot(results_dir, path):
             values["coarse_validation_accuracy"] * 100,
             color=color,
             linewidth=2.5,
-            label=f"{label(config)} coarse",
         )
         axes[0].plot(
             values["epoch"],
@@ -370,7 +381,34 @@ def save_probe_plot(results_dir, path):
     )
     for axis in axes:
         axis.grid(axis="y", alpha=0.2)
-        axis.legend(frameon=False, fontsize=8)
+    probe_handles = [
+        Line2D([0], [0], color=COLORS[name], linewidth=2.5, label=label(name))
+        for name in COLORS
+    ] + [
+        Line2D(
+            [0],
+            [0],
+            color="#33484f",
+            linewidth=2.5,
+            label="Animal vs vehicle",
+        ),
+        Line2D(
+            [0],
+            [0],
+            color="#33484f",
+            linewidth=2,
+            linestyle="--",
+            label="Ten classes",
+        ),
+    ]
+    axes[0].legend(
+        handles=probe_handles,
+        frameon=False,
+        fontsize=8,
+        ncol=2,
+        loc="lower right",
+    )
+    axes[1].legend(frameon=False, fontsize=8)
     fig.tight_layout()
     fig.savefig(path, dpi=180)
     plt.close(fig)
@@ -387,13 +425,23 @@ def result_rows(run_summary):
             lambda value: f"{value:.2f}",
         ),
         (
-            "train_pooled_separation",
+            "validation_pooled_separation",
             "Separation ratio",
             lambda value: f"{value:.3f}",
         ),
         (
             "mean_forgetting_count",
             "Mean forgetting",
+            lambda value: f"{value:.3f}",
+        ),
+        (
+            "forgetting_margin_spearman",
+            "Forgetting-margin rho",
+            lambda value: f"{value:.3f}",
+        ),
+        (
+            "forgetting_centroid_distance_spearman",
+            "Forgetting-distance rho",
             lambda value: f"{value:.3f}",
         ),
     ]
@@ -423,10 +471,14 @@ def paired_rows(results_dir):
         comparisons["metric"].isin(
             [
                 "test_accuracy",
+                "validation_nll",
                 "validation_ece",
                 "parameter_l2_norm",
-                "train_pooled_separation",
+                "validation_pooled_separation",
+                "median_first_learning_epoch",
                 "mean_forgetting_count",
+                "forgetting_margin_spearman",
+                "forgetting_centroid_distance_spearman",
             ]
         )
     ]
@@ -507,6 +559,13 @@ def main():
         ROOT / "experiments" / "regularization" / "analysis_plan.md",
         public_data / "learning_analysis_plan.md",
     )
+    shutil.copy2(
+        ROOT
+        / "experiments"
+        / "regularization"
+        / "probe_convergence_audit.md",
+        public_data / "learning_probe_convergence_audit.md",
+    )
 
     headings, rows = result_rows(run_summary)
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -556,7 +615,7 @@ def main():
         """
         <figure class="figure">
           <img src="assets/linear_probes.png" alt="Coarse and fine linear probe results">
-          <figcaption>A probe measures linear accessibility, not consciousness or a human-like concept.</figcaption>
+          <figcaption>All fits converged after the disclosed numerical retry. These probes use seed 0 only and measure linear accessibility, not consciousness or a human-like concept.</figcaption>
         </figure>
         """
         if has_probe_plot
@@ -568,6 +627,7 @@ def main():
         ("learning_paired_comparisons.csv", "Paired comparisons"),
         ("learning_per_class_learning.csv", "Per-class learning"),
         ("learning_most_forgotten.csv", "Most-forgotten table"),
+        ("learning_probe_convergence_audit.md", "Probe convergence audit"),
     ]
     download_links = "".join(
         f"<a href='data/{filename}'>{title}</a>"
@@ -736,6 +796,7 @@ def main():
   <footer><div class="shell">Generated {generated} from real local run artifacts / mode: {html.escape(mode)}<br>Static HTML, PNG, GIF, CSV, and an executed notebook. No private credential or checkpoint is published.</div></footer>
 </body>
 </html>"""
+    page = "\n".join(line.rstrip() for line in page.splitlines())
     (site_dir / "learning.html").write_text(page, encoding="utf-8")
     (site_dir / "index.html").write_text(page, encoding="utf-8")
     print(

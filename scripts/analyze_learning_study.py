@@ -34,9 +34,12 @@ COMPARISON_METRICS = (
     "validation_ece",
     "parameter_l2_norm",
     "train_pooled_separation",
+    "validation_pooled_separation",
     "median_first_learning_epoch",
     "mean_forgetting_count",
     "never_learned_fraction",
+    "forgetting_margin_spearman",
+    "forgetting_centroid_distance_spearman",
 )
 
 

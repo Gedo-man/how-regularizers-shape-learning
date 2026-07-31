@@ -84,4 +84,5 @@ def test_linear_probe_and_coarse_label_mapping():
         max_iter=100,
     )
     assert result["evaluation_accuracy"] == 1.0
+    assert result["converged"] is True
     assert np.array_equal(coarse_targets([0, 2, 8, 9]), [0, 1, 0, 0])
