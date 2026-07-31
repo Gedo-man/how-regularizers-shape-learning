@@ -24,6 +24,19 @@ def test_forward_pass_shapes():
     print("PASS: forward pass shape checks (batchnorm, groupnorm, none)")
 
 
+def test_named_feature_shapes():
+    model = build_model(
+        {"num_classes": 10, "norm_type": "batchnorm", "dropout_p": 0.0}
+    )
+    model.eval()
+    features = model.forward_features(torch.randn(2, 3, 32, 32))
+    assert features["stem"].shape == (2, 64, 32, 32)
+    assert features["layer1"].shape == (2, 64, 32, 32)
+    assert features["layer2"].shape == (2, 128, 16, 16)
+    assert features["layer3"].shape == (2, 256, 8, 8)
+    assert features["pooled"].shape == (2, 256)
+
+
 def test_param_count_reasonable():
     config = {"num_classes": 10, "norm_type": "batchnorm", "dropout_p": 0.0}
     model = build_model(config)
@@ -47,6 +60,7 @@ def test_dropout_changes_output_in_train_mode():
 
 if __name__ == "__main__":
     test_forward_pass_shapes()
+    test_named_feature_shapes()
     test_param_count_reasonable()
     test_dropout_changes_output_in_train_mode()
     print("\nall sanity checks passed")

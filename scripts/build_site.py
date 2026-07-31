@@ -258,6 +258,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--results-dir", default="results/full")
     parser.add_argument("--site-dir", default="report")
+    parser.add_argument("--page-name", default="ablation.html")
     parser.add_argument("--baseline", default="baseline")
     args = parser.parse_args()
 
@@ -461,6 +462,7 @@ def main() -> None:
       <a href="#results">Results</a>
       <a href="#dynamics">Dynamics</a>
       <a href="#method">Method</a>
+      <a href="learning.html">Learning anatomy</a>
       <span class="run-tag">{epochs} EPOCHS / {seeds} SEEDS</span>
     </div>
   </nav>
@@ -473,6 +475,7 @@ def main() -> None:
         <p class="lede">A log-first ablation of dropout, weight decay, label smoothing, and normalization. Every visual on this page is generated from the public epoch log.</p>
         <div class="actions">
           <a class="button" href="#results">Inspect the evidence</a>
+          <a class="text-link" href="learning.html">Open the learning-dynamics study</a>
           <a class="text-link" href="data/training_log.csv">Download the complete log</a>
         </div>
       </div>
@@ -579,7 +582,7 @@ def main() -> None:
 </body>
 </html>
 """
-    (site_dir / "index.html").write_text(page, encoding="utf-8")
+    (site_dir / args.page_name).write_text(page, encoding="utf-8")
     (site_dir / ".nojekyll").write_text("", encoding="utf-8")
     (site_dir / "README.md").write_text(
         """---
@@ -598,7 +601,7 @@ Static report generated from the public epoch-by-epoch CIFAR-10 training log.
 """,
         encoding="utf-8",
     )
-    print(f"site -> {site_dir / 'index.html'}")
+    print(f"site -> {site_dir / args.page_name}")
 
 
 if __name__ == "__main__":

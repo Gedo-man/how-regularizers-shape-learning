@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anatomy of Learning in CNNs</title>
+  <style>
+    :root {
+      --ink:#163f4c; --paper:#f3eddf; --white:#fffaf0; --coral:#d95f43;
+      --gold:#d79a20; --teal:#198c82; --line:rgba(22,63,76,.22);
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; color:var(--ink); font-family:Georgia,serif;
+      background:
+        radial-gradient(circle at 85% 8%, rgba(215,154,32,.22), transparent 24rem),
+        repeating-linear-gradient(0deg, transparent 0 31px, rgba(22,63,76,.045) 32px),
+        var(--paper);
+    }
+    a { color:inherit; }
+    .shell { width:min(1180px,calc(100% - 36px)); margin:auto; }
+    nav { position:sticky;top:0;z-index:5;background:rgba(243,237,223,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(9px); }
+    nav .shell { min-height:66px;display:flex;align-items:center;gap:24px; }
+    nav a { font:700 12px/1 Arial,sans-serif;text-decoration:none;text-transform:uppercase;letter-spacing:.08em; }
+    nav .brand { margin-right:auto;font-family:Georgia,serif;font-size:16px;text-transform:none;letter-spacing:0; }
+    .tag { border:1px solid var(--ink);padding:9px 11px;font:11px monospace; }
+    .hero { min-height:690px;display:grid;grid-template-columns:1.5fr .72fr;gap:70px;align-items:center;padding:80px 0; }
+    .eyebrow { color:var(--coral);font:700 12px monospace;letter-spacing:.16em;text-transform:uppercase; }
+    h1 { font-size:clamp(55px,7.5vw,104px);line-height:.91;letter-spacing:-.052em;font-weight:500;margin:22px 0 28px; }
+    .lede { font-size:23px;line-height:1.48;color:#526f78;max-width:780px; }
+    .hero-card { border:1px solid var(--ink);background:var(--white);box-shadow:13px 13px var(--gold); }
+    .hero-card h2 { font-size:21px;margin:0;padding:20px;border-bottom:1px solid var(--line); }
+    .hero-card ol { margin:0;padding:22px 22px 22px 42px; }
+    .hero-card li { margin:0 0 15px;line-height:1.4; }
+    .warning { background:var(--gold);border-block:1px solid var(--ink);padding:20px 0;font:700 15px/1.5 Arial,sans-serif; }
+    section { padding:86px 0;border-bottom:1px solid var(--line); }
+    .section-head { display:grid;grid-template-columns:120px 1fr;gap:26px;margin-bottom:40px; }
+    .section-no { color:var(--coral);font:700 12px monospace; }
+    h2 { font-size:clamp(40px,5vw,68px);line-height:1;letter-spacing:-.035em;font-weight:500;margin:0; }
+    h3 { font-size:27px;margin:34px 0 14px; }
+    p,li { line-height:1.6; }
+    .pipeline { display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--line); }
+    .step { min-height:150px;padding:18px;border-right:1px solid var(--line);background:rgba(255,250,240,.72); }
+    .step:last-child { border:0; }
+    .step b { display:block;font:11px monospace;color:var(--coral);margin-bottom:24px; }
+    .step span { font-size:17px;line-height:1.3; }
+    .equation { background:var(--ink);color:white;padding:26px;font:17px/1.8 monospace;overflow:auto; }
+    .two { display:grid;grid-template-columns:1fr 1fr;gap:28px; }
+    .figure { margin:0;background:var(--white);border:1px solid var(--line);padding:16px;box-shadow:9px 9px #e4d8c0; }
+    .figure img { display:block;width:100%;height:auto; }
+    figcaption { padding:12px 4px 2px;font:12px/1.5 Arial,sans-serif;color:#5c747c; }
+    .cards { display:grid;grid-template-columns:repeat(5,1fr);gap:16px; }
+    .card { background:var(--white);border-top:4px solid var(--coral);padding:20px; }
+    .card b { color:var(--coral);font:12px monospace; }
+    .card h3 { font-size:20px;margin:15px 0 10px; }
+    .table-wrap { overflow:auto;border:1px solid var(--line);background:var(--white); }
+    table { width:100%;border-collapse:collapse;min-width:920px; }
+    th { background:var(--ink);color:white;text-align:left;font:700 10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.07em; }
+    th,td { padding:13px 14px;border-bottom:1px solid var(--line); }
+    td { font:14px Arial,sans-serif; }
+    .swatch { display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px; }
+    .pending { border:1px dashed var(--coral);padding:22px;background:rgba(255,250,240,.6); }
+    .downloads { display:flex;flex-wrap:wrap;gap:10px;margin-top:26px; }
+    .downloads a { border:1px solid var(--ink);background:var(--white);padding:10px 12px;text-decoration:none;font:700 11px Arial,sans-serif; }
+    footer { padding:34px 0 50px;font:12px/1.7 monospace; }
+    @media(max-width:900px) {
+      nav a:not(.brand) {display:none} .hero,.two {grid-template-columns:1fr}
+      .pipeline {grid-template-columns:repeat(3,1fr)} .cards {grid-template-columns:1fr 1fr}
+    }
+    @media(max-width:600px) {
+      .hero {padding-top:55px} h1 {font-size:53px} .section-head {grid-template-columns:1fr}
+      .pipeline,.cards {grid-template-columns:1fr} .step {border-right:0;border-bottom:1px solid var(--line);min-height:0}
+    }
+  </style>
+</head>
+<body>
+  <nav><div class="shell">
+    <a class="brand" href="index.html">ML Laboratory / Anatomy of Learning</a>
+    <a href="ablation.html">V1 benchmark</a>
+    <a href="#math">Math</a><a href="#evidence">Evidence</a><a href="#hypotheses">Hypotheses</a>
+    <a href="#limits">Limits</a><span class="tag">CUDA pipeline smoke test</span>
+  </div></nav>
+  <main>
+    <header class="shell hero">
+      <div>
+        <p class="eyebrow">CIFAR-10 / regularization / representation formation</p>
+        <h1>Instrument first. Claim later.</h1>
+        <p class="lede">A log-first study of how a fixed convolutional network learns individual examples, forms class geometry, becomes confident, forgets, and generalizes under four regularization conditions.</p>
+      </div>
+      <aside class="hero-card">
+        <h2>The intellectual shift</h2>
+        <ol>
+          <li>Open one update mathematically.</li>
+          <li>Track every example by stable ID.</li>
+          <li>Measure margins and calibration.</li>
+          <li>Measure representation geometry.</li>
+          <li>Compare conditions with paired seeds.</li>
+        </ol>
+      </aside>
+    </header>
+    <div class="warning"><div class="shell">The visible curves are an actual engineering smoke run, not the four-condition experiment. No scientific treatment claim is valid yet.</div></div>
+
+    <section id="math"><div class="shell">
+      <div class="section-head"><span class="section-no">01 / ONE STEP</span><h2>The training loop is repeated calculus.</h2></div>
+      <div class="pipeline">
+        <div class="step"><b>01</b><span>Image tensor<br>3 x 32 x 32</span></div>
+        <div class="step"><b>02</b><span>Convolutions build features</span></div>
+        <div class="step"><b>03</b><span>Classifier emits 10 logits</span></div>
+        <div class="step"><b>04</b><span>Softmax makes probabilities</span></div>
+        <div class="step"><b>05</b><span>Cross-entropy scores error</span></div>
+        <div class="step"><b>06</b><span>SGD changes parameters</span></div>
+      </div>
+      <h3>The key derivative</h3>
+      <div class="equation">p_k = exp(z_k) / sum_j exp(z_j)<br>L = -log(p_y)<br>dL/dz_k = p_k - 1[k = y]<br>dL/dW = (p - y_one_hot) h^T</div>
+      <p>The executed notebook verifies the loss against PyTorch, compares every logit derivative with autograd, checks one actual CNN weight by centered finite differences, and animates 30 real final-layer gradient steps.</p>
+      <div class="downloads"><a href="notebooks/one_step_math.html">Open executed math notebook</a><a href="data/learning_analysis_plan.md">Read frozen analysis plan</a></div>
+    </div></section>
+
+    <section id="evidence"><div class="shell">
+      <div class="section-head"><span class="section-no">02 / TRAJECTORY</span><h2>Accuracy is only one projection of learning.</h2></div>
+      <div class="two">
+        <figure class="figure"><img src="assets/learning_trajectories.png" alt="Actual train and validation trajectories"><figcaption>Lines are generated from the epoch CSV. Full-study bands span the five paired seeds.</figcaption></figure>
+        <figure class="figure"><img src="assets/learning_training.gif" alt="Animated accuracy and calibration trajectories"><figcaption>Accuracy and calibration evolve together but need not improve together.</figcaption></figure>
+      </div>
+      <figure class="figure" style="margin-top:28px"><img src="assets/learning_mechanisms.png" alt="Norm, geometry, calibration, and margin trajectories"><figcaption>Four mechanisms: parameter scale, representation separation, calibration error, and decision margin.</figcaption></figure>
+      <p class='pending'>Learning-event comparison appears after the full matched-seed sweep.</p>
+      <!-- Most-forgotten image grid is available after aggregation. -->
+      <p class='pending'>Checkpoint-level coarse and fine probes run after the 20 training jobs finish.</p>
+      <h3>Condition-level outcomes</h3>
+      <div class="table-wrap"><table><thead><tr><th>Condition</th><th>Seeds</th><th>Test accuracy</th><th>Validation ECE</th><th>Parameter norm</th><th>Separation ratio</th><th>Mean forgetting</th></tr></thead><tbody><tr><td><span class='swatch' style='background:#163f4c'></span>Baseline</td><td>1</td><td>pending</td><td>0.1178</td><td>45.09</td><td>0.606</td><td>pending</td></tr></tbody></table></div>
+      <h3>Matched-seed treatment effects</h3>
+      <div class="table-wrap"><table><thead><tr><th>Metric</th><th>Treatment</th><th>Mean difference</th><th>Paired 95% CI</th><th>Holm p</th><th>Significant</th></tr></thead><tbody><tr><td colspan='6'>Available after all matched seeds finish.</td></tr></tbody></table></div>
+    </div></section>
+
+    <section id="hypotheses"><div class="shell">
+      <div class="section-head"><span class="section-no">03 / BEFORE RESULTS</span><h2>Five claims that can fail.</h2></div>
+      <div class="cards">
+        <article class="card"><b>H1</b><h3>Weight decay</h3><p>Lower parameter norm and higher between/within representation scatter.</p></article>
+        <article class="card"><b>H2</b><h3>Label smoothing</h3><p>Lower ECE and NLL even if accuracy changes little.</p></article>
+        <article class="card"><b>H3</b><h3>Dropout</h3><p>Later first learning and possibly more forgetting events.</p></article>
+        <article class="card"><b>H4</b><h3>Hierarchy</h3><p>Animal-versus-vehicle labels become linearly accessible before ten fine classes.</p></article>
+        <article class="card"><b>H5</b><h3>Hard examples</h3><p>Frequently forgotten examples have lower margins and larger centroid distances.</p></article>
+      </div>
+    </div></section>
+
+    <section id="limits"><div class="shell">
+      <div class="section-head"><span class="section-no">04 / DISCIPLINE</span><h2>What the measurements do not prove.</h2></div>
+      <div class="two">
+        <div><h3>No cognition claim</h3><p>First-learning and forgetting are operational transitions in predictions. Linear probe accuracy means information is linearly accessible. Neither establishes consciousness, human concepts, or human memory.</p></div>
+        <div><h3>No test-set tuning</h3><p>The 45,000/5,000 split and hypotheses were committed before the v2 test loader was used. The official test set is created only after epoch 30, once per completed run.</p></div>
+        <div><h3>Five seeds are exploratory</h3><p>Examples are not independent treatment replicates. Associations are computed within each run, then compared across paired seeds. A later confirmatory pass needs at least ten pairs.</p></div>
+        <div><h3>GroupNorm is separate</h3><p>BatchNorm versus GroupNorm belongs in a normalization-by-batch-size factorial, not in this regularization comparison.</p></div>
+      </div>
+      <div class="downloads">
+        <a href='data/learning_epoch_log.csv'>Epoch log</a><a href='data/learning_run_summary.csv'>Run summary</a>
+      </div>
+    </div></section>
+  </main>
+  <footer><div class="shell">Generated 2026-07-31 06:07 UTC from real local run artifacts / mode: smoke<br>Static HTML, PNG, GIF, CSV, and an executed notebook. No private credential or checkpoint is published.</div></footer>
+</body>
+</html>

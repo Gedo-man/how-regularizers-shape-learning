@@ -68,13 +68,27 @@ class AblationResNet(nn.Module):
         self.pool = nn.AdaptiveAvgPool2d(1)
         self.fc = nn.Linear(256, num_classes)
 
+    def forward_features(self, x):
+        """Return named representations without changing the classifier path."""
+        stem = self.stem(x)
+        layer1 = self.layer1(stem)
+        layer2 = self.layer2(layer1)
+        layer3 = self.layer3(layer2)
+        pooled = self.pool(layer3).flatten(1)
+        return {
+            "stem": stem,
+            "layer1": layer1,
+            "layer2": layer2,
+            "layer3": layer3,
+            "pooled": pooled,
+        }
+
+    def forward_with_features(self, x):
+        features = self.forward_features(x)
+        return self.fc(features["pooled"]), features
+
     def forward(self, x):
-        x = self.stem(x)
-        x = self.layer1(x)
-        x = self.layer2(x)
-        x = self.layer3(x)
-        x = self.pool(x).flatten(1)
-        return self.fc(x)
+        return self.fc(self.forward_features(x)["pooled"])
 
 
 def build_model(config: dict) -> nn.Module:

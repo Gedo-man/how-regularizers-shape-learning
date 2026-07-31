@@ -8,39 +8,98 @@ app_file: report/index.html
 pinned: false
 ---
 
-# CIFAR-10 Ablation Study
+# Anatomy of Learning in Convolutional Neural Networks
 
-This experiment asks whether dropout, weight decay, label smoothing, or
-GroupNorm changes test accuracy relative to a fixed baseline.
+The project began as a CIFAR-10 accuracy ablation. The completed v1 benchmark
+is preserved, but the main research question is now:
 
-The public website is deliberately simple:
+> How does regularization change example-level learning, representation
+> formation, confidence, forgetting, and generalization inside a fixed CNN?
+
+The public website remains deliberately simple:
 
 ```text
-training -> results/full/training_log.csv -> scripts/build_site.py -> report/
+training -> compact run artifacts -> aggregate CSV -> report/
 ```
 
 There is no web server, database, React application, or notebook runtime.
 The static report is ordinary HTML, PNG, GIF, and CSV.
 
-## The four parts
+## V2 study design
 
-1. `configs/*.yaml` defines one controlled change per condition.
-2. `src/train.py` trains one config and seed, flushing one CSV row per epoch.
-3. `src/analyze.py` computes seed-level summaries and statistical comparisons.
-4. `scripts/build_site.py` turns the CSV into the public static report.
+The frozen plan is
+[`experiments/regularization/analysis_plan.md`](experiments/regularization/analysis_plan.md).
+It specifies:
+
+1. a deterministic stratified 45,000 train / 5,000 validation split;
+2. baseline, weight decay, label smoothing, and dropout conditions;
+3. five matched seeds and 30 epochs;
+4. stable per-example IDs, first-learning epochs, and forgetting events;
+5. margins, NLL, Brier score, ECE, parameter norms, and representation scatter;
+6. selected checkpoints at epochs 0, 1, 5, 10, 20, and 30;
+7. coarse animal-versus-vehicle and fine ten-class linear probes;
+8. fixed Gaussian-noise, blur, and brightness corruptions.
+
+GroupNorm is intentionally excluded. BatchNorm versus GroupNorm requires a
+separate normalization-by-batch-size factorial.
 
 ## Setup
 
 ```bash
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python tests/test_model.py
-.venv/bin/python tests/test_analyze.py
+.venv/bin/python -m pytest -q
 ```
 
-## Run the 30-epoch study
+## Run the learning-dynamics study
 
-The complete study is 5 conditions x 3 seeds x 30 epochs: 15 training
+One run writes a readable `epoch_log.csv`, compact aligned example arrays,
+final validation/test logits, representation summaries, corruption accuracy,
+provenance, and an explicit completion marker:
+
+```bash
+.venv/bin/python src/train_dynamics.py \
+  --config configs/baseline.yaml \
+  --seed 0 \
+  --epochs 30 \
+  --results-dir results/learning_dynamics_v1 \
+  --save-checkpoints \
+  --evaluate-test
+```
+
+The complete four-condition sweep is:
+
+```bash
+.venv/bin/python scripts/run_learning_study.py \
+  --seeds 0 1 2 3 4 \
+  --epochs 30 \
+  --evaluate-test
+```
+
+The test loader is created only after epoch 30. A nonempty partial run is never
+silently deleted or treated as complete.
+
+## Analyze and publish v2
+
+```bash
+.venv/bin/python scripts/analyze_learning_study.py --require-complete
+.venv/bin/python scripts/analyze_representations.py
+.venv/bin/python scripts/build_learning_site.py
+.venv/bin/python scripts/publish_hf.py
+```
+
+The public site receives aggregate CSV files and generated visuals. Local
+checkpoints and full per-example arrays are not published.
+
+The executed notebook
+[`notebooks/04_one_step_math.ipynb`](notebooks/04_one_step_math.ipynb) opens one
+real CIFAR-10 update: logits, softmax, cross-entropy, `dL/dz = p-y`, a numerical
+parameter-gradient check, and an embedded animation of actual final-layer
+updates.
+
+## Preserved v1 benchmark
+
+The original study is 5 conditions x 3 seeds x 30 epochs: 15 training
 runs and 450 logged epochs.
 
 ```bash
@@ -68,7 +127,7 @@ time, and metric definition. The changed hyperparameters stay in the
 small YAML config files where they belong. You can open the log directly
 in a spreadsheet.
 
-## Analyze and build the website
+Analyze and rebuild the preserved v1 page with:
 
 ```bash
 .venv/bin/python src/analyze.py --results-dir results/full
@@ -116,13 +175,16 @@ into the repository.
 
 ## Experimental discipline
 
-- The model architecture is fixed across conditions.
-- Every treatment changes exactly one config value.
-- Train accuracy is recomputed in evaluation mode with clean transforms.
-- Confidence intervals use a Student-t critical value across seeds.
-- Matched-seed paired p-values are Holm-corrected across comparisons with baseline.
-- Three seeds are a minimum demonstration, not strong evidence. Prefer at
-  least five seeds before making a serious performance claim.
+- The v2 hypotheses and data policy were committed before v2 test evaluation.
+- The model architecture and training recipe are fixed across conditions.
+- Every treatment changes exactly one regularization setting.
+- Examples are not misrepresented as independent treatment replicates.
+- Treatment effects use matched-seed differences, paired intervals, paired
+  tests, and Holm correction within declared metric families.
+- Five seeds are exploratory. Ten or more paired seeds are needed for stronger
+  confirmatory claims.
+- "Forgetting" and "linear accessibility" are operational measurements, not
+  evidence that the CNN thinks or remembers like a person.
 
 Do not claim that the numerically best condition is better until the
 effect size, confidence interval, and seed variance are all reported.
