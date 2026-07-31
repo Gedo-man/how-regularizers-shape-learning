@@ -1,0 +1,2 @@
+# Optional dependencies for the educational animation in src/training_loop_manim.py.
+manim==0.18.0

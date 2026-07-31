@@ -103,6 +103,16 @@ real CIFAR-10 update: logits, softmax, cross-entropy, `dL/dz = p-y`, a numerical
 parameter-gradient check, and an embedded animation of actual final-layer
 updates.
 
+The website also embeds a Manim explanation of that six-stage loop. Re-render it
+from the reproducible source after installing `requirements-manim.txt` and the
+native Cairo, Pango, FFmpeg, and LaTeX tools required by Manim:
+
+```bash
+.venv/bin/python -m manim -qm --disable_caching \
+  --media_dir /tmp/ml-ablation-manim \
+  src/training_loop_manim.py DeepLearningTrainingLoop
+```
+
 ## Preserved v1 benchmark
 
 The original study is 5 conditions x 3 seeds x 30 epochs: 15 training

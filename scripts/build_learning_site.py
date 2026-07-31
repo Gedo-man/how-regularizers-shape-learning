@@ -684,7 +684,7 @@ def main():
     .equation {{ background:var(--ink);color:white;padding:26px;font:17px/1.8 monospace;overflow:auto; }}
     .two {{ display:grid;grid-template-columns:1fr 1fr;gap:28px; }}
     .figure {{ margin:0;background:var(--white);border:1px solid var(--line);padding:16px;box-shadow:9px 9px #e4d8c0; }}
-    .figure img {{ display:block;width:100%;height:auto; }}
+    .figure img,.figure video {{ display:block;width:100%;height:auto; }}
     figcaption {{ padding:12px 4px 2px;font:12px/1.5 Arial,sans-serif;color:#5c747c; }}
     .cards {{ display:grid;grid-template-columns:repeat(5,1fr);gap:16px; }}
     .card {{ background:var(--white);border-top:4px solid var(--coral);padding:20px; }}
@@ -747,10 +747,17 @@ def main():
         <div class="step"><b>05</b><span>Cross-entropy scores error</span></div>
         <div class="step"><b>06</b><span>SGD changes parameters</span></div>
       </div>
+      <figure class="figure" style="margin-top:28px">
+        <video controls muted loop playsinline preload="metadata">
+          <source src="assets/training_loop_manim.mp4" type="video/mp4">
+          Your browser cannot play the MP4 animation. Download it below instead.
+        </video>
+        <figcaption>A reproducible Manim scene of one coherent numerical training step. The logits, softmax probabilities, cross-entropy, logit derivative, and SGD arithmetic are computed by the scene source rather than drawn as decorative values.</figcaption>
+      </figure>
       <h3>The key derivative</h3>
       <div class="equation">p_k = exp(z_k) / sum_j exp(z_j)<br>L = -log(p_y)<br>dL/dz_k = p_k - 1[k = y]<br>dL/dW = (p - y_one_hot) h^T</div>
       <p>The executed notebook verifies the loss against PyTorch, compares every logit derivative with autograd, checks one actual CNN weight by centered finite differences, and animates 30 real final-layer gradient steps.</p>
-      <div class="downloads"><a href="notebooks/one_step_math.html">Open executed math notebook</a><a href="data/learning_analysis_plan.md">Read frozen analysis plan</a></div>
+      <div class="downloads"><a href="notebooks/one_step_math.html">Open executed math notebook</a><a href="assets/training_loop_manim.mp4">Download Manim animation</a><a href="data/learning_analysis_plan.md">Read frozen analysis plan</a></div>
     </div></section>
 
     <section id="evidence"><div class="shell">

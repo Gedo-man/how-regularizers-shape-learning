@@ -15,6 +15,7 @@ from huggingface_hub import HfApi
 PUBLIC_FILES = [
     "README.md",
     "requirements.txt",
+    "requirements-manim.txt",
     ".gitignore",
     ".github/workflows/pages.yml",
     "configs/**",
