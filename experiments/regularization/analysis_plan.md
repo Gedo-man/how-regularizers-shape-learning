@@ -2,7 +2,7 @@
 
 ## Frozen exploratory analysis plan
 
-- Plan version: `1.0`
+- Plan version: `1.1`
 - Frozen: `2026-07-31`
 - Dataset: CIFAR-10
 - Status: exploratory five-seed study
@@ -111,8 +111,10 @@ stages 1-3, and pooled representation.
   `z_y - max(z_k for k != y)`.
 - Calibration analysis reports NLL, multiclass Brier score, reliability bins,
   and ECE with 15 equal-width bins.
-- Robustness analysis will use fixed-severity controlled corruptions selected
-  before test evaluation.
+- Robustness analysis uses three fixed corruptions in raw `[0, 1]` pixel space:
+  additive Gaussian noise with standard deviation `0.10`, Gaussian blur with a
+  `5 x 5` kernel and standard deviation `1.0`, and a brightness increase of
+  `0.15` followed by clipping. Clean and corrupted accuracy are both reported.
 
 UMAP or t-SNE plots, if added, are visualization only and cannot substitute for
 the quantitative geometry measurements.
