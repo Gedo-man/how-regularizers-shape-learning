@@ -23,6 +23,7 @@ PUBLIC_FILES = [
     "src/**",
     "scripts/build_site.py",
     "scripts/build_learning_site.py",
+    "scripts/export_resnet50_activations.py",
     "scripts/analyze_learning_study.py",
     "scripts/analyze_representations.py",
     "scripts/run_learning_study.py",

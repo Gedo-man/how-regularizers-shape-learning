@@ -30,6 +30,12 @@ complete `AblationResNet`: orbit/zoom controls, selectable residual stages,
 exact tensor shapes and parameter counts, variant explanations, and animated
 forward and backward signal paths.
 
+`report/resnet50-microscope.html` inspects real frozen ImageNet ResNet-50 V2
+activations for five openly licensed images. Regenerate its on-demand uint8
+activation files with `scripts/export_resnet50_activations.py`; exact logits,
+probabilities, source attribution, and stem weights are retained in the
+manifest.
+
 ## V2 study design
 
 The frozen plan is

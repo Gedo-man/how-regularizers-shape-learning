@@ -1,4 +1,9 @@
 data/
+!report/data/
+report/data/*
+!report/data/resnet50-activations/
+!report/data/resnet50-activations/*.bin
+!report/data/resnet50-activations/manifest.json
 .mplconfig/
 **/.mplconfig/
 results/*
