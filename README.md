@@ -120,7 +120,7 @@ into the repository.
 - Every treatment changes exactly one config value.
 - Train accuracy is recomputed in evaluation mode with clean transforms.
 - Confidence intervals use a Student-t critical value across seeds.
-- Welch p-values are Holm-corrected across comparisons with baseline.
+- Matched-seed paired p-values are Holm-corrected across comparisons with baseline.
 - Three seeds are a minimum demonstration, not strong evidence. Prefer at
   least five seeds before making a serious performance claim.
 

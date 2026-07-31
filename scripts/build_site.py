@@ -214,7 +214,7 @@ def summary_rows(summary: pd.DataFrame) -> str:
 def comparison_rows(comparison: pd.DataFrame) -> str:
     if comparison.empty:
         return (
-            "<tr><td colspan='5'>No comparison is available until a non-baseline "
+            "<tr><td colspan='6'>No comparison is available until a non-baseline "
             "condition is complete.</td></tr>"
         )
 
@@ -227,6 +227,8 @@ def comparison_rows(comparison: pd.DataFrame) -> str:
             "<tr>"
             f"<td>{html.escape(label(row['config']))}</td>"
             f"<td>{row['mean_diff_vs_baseline'] * 100:+.2f} pp</td>"
+            f"<td>[{(row['mean_diff_vs_baseline'] - row['ci95_mean_diff']) * 100:+.2f}, "
+            f"{(row['mean_diff_vs_baseline'] + row['ci95_mean_diff']) * 100:+.2f}] pp</td>"
             f"<td>{row['p_value_raw']:.4f}</td>"
             f"<td>{adjusted:.4f}</td>"
             f"<td><span class='verdict {'yes' if significant else 'no'}'>"
@@ -526,7 +528,7 @@ def main() -> None:
         <h3 style="font-size:30px;margin-top:54px">Comparisons against baseline</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Condition</th><th>Mean difference</th><th>Raw p</th><th>Holm-adjusted p</th><th>At alpha = 0.05</th></tr></thead>
+            <thead><tr><th>Condition</th><th>Paired mean difference</th><th>Paired 95% CI</th><th>Raw paired p</th><th>Holm-adjusted p</th><th>At alpha = 0.05</th></tr></thead>
             <tbody>{comparison_rows(comparison)}</tbody>
           </table>
         </div>
@@ -561,7 +563,7 @@ def main() -> None:
         <div class="method-grid">
           <article class="method-card"><h3>Controlled configs</h3><p>The architecture, optimizer, augmentation, epoch count, and seeds are fixed. Each treatment changes exactly one regularization or normalization choice.</p></article>
           <article class="method-card"><h3>Clean evaluation</h3><p>Train accuracy is recomputed in evaluation mode without augmentation or dropout. The generalization gap is therefore train accuracy minus test accuracy under clean transforms.</p></article>
-          <article class="method-card"><h3>Seed-aware inference</h3><p>Means use Student-t confidence intervals. Welch tests compare seed distributions against baseline, and Holm correction controls the family of four comparisons.</p></article>
+          <article class="method-card"><h3>Seed-aware inference</h3><p>Means use Student-t confidence intervals. Treatment effects use matched-seed differences and paired t-tests; Holm correction controls the family of four comparisons.</p></article>
         </div>
         <div class="downloads">
           <a href="data/training_log.csv">training_log.csv</a>

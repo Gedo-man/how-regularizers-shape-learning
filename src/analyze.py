@@ -136,20 +136,21 @@ def validate_result_set(df: pd.DataFrame) -> None:
         raise ValueError(f"configs do not share the same seed set: {formatted}")
 
 
-def summarize(df: pd.DataFrame) -> pd.DataFrame:
-    def ci95(x):
-        # Student-t interval is required for the small seed counts used here.
-        n = len(x)
-        if n < 2:
-            return float("nan")
-        se = np.std(x, ddof=1) / np.sqrt(n)
-        critical_value = stats.t.ppf(0.975, df=n - 1)
-        return critical_value * se
+def t_ci95_half_width(values) -> float:
+    """Student-t 95% CI half-width for a one-dimensional sample."""
+    values = np.asarray(values, dtype=float)
+    n = len(values)
+    if n < 2:
+        return float("nan")
+    standard_error = np.std(values, ddof=1) / np.sqrt(n)
+    return stats.t.ppf(0.975, df=n - 1) * standard_error
 
+
+def summarize(df: pd.DataFrame) -> pd.DataFrame:
     summary = df.groupby("config").agg(
         n_seeds=("seed", "count"),
         mean_test_acc=("final_test_acc", "mean"),
-        ci95_test_acc=("final_test_acc", ci95),
+        ci95_test_acc=("final_test_acc", t_ci95_half_width),
         mean_gen_gap=("generalization_gap", "mean"),
     ).reset_index()
     return summary.sort_values("mean_test_acc", ascending=False)
@@ -178,33 +179,52 @@ def holm_adjust(p_values: np.ndarray) -> np.ndarray:
 
 def compare_to_baseline(df: pd.DataFrame, baseline_name: str) -> pd.DataFrame:
     """
-    Welch's t-test (unequal variance) comparing each config's test-acc
-    distribution across seeds against the baseline's distribution. Raw
-    p-values are corrected as one family with Holm-Bonferroni because
-    testing several configs against one baseline inflates false positives.
-    This is the difference between "the number is bigger" and "the
-    improvement is unlikely to be explained by seed variance alone."
-    Needs at least 2-3 seeds per config to mean anything — 1 seed
-    gives you a point estimate with no variance to test against.
+    Compare matched config/baseline runs using the same seed as a block.
+
+    The paired differences answer whether a treatment changes accuracy
+    consistently for the same random seed. Raw paired-test p-values are
+    Holm-corrected as one family because four treatments are compared with
+    the same baseline.
     """
-    baseline_vals = df[df["config"] == baseline_name]["final_test_acc"].values
-    if len(baseline_vals) < 2:
-        print(f"WARNING: baseline '{baseline_name}' has {len(baseline_vals)} seed(s). "
+    baseline = (
+        df[df["config"] == baseline_name]
+        .set_index("seed")["final_test_acc"]
+        .sort_index()
+    )
+    if len(baseline) < 2:
+        print(f"WARNING: baseline '{baseline_name}' has {len(baseline)} seed(s). "
               f"Significance testing needs >=2 per arm, ideally 3-5.")
 
     rows = []
     for name, group in df.groupby("config"):
         if name == baseline_name:
             continue
-        vals = group["final_test_acc"].values
-        if len(baseline_vals) >= 2 and len(vals) >= 2:
-            t_stat, p_val = stats.ttest_ind(vals, baseline_vals, equal_var=False)
+        treatment = group.set_index("seed")["final_test_acc"].sort_index()
+        if set(treatment.index) != set(baseline.index):
+            raise ValueError(
+                f"paired comparison requires matching seeds: "
+                f"{name}={sorted(treatment.index)}, "
+                f"{baseline_name}={sorted(baseline.index)}"
+            )
+
+        treatment = treatment.loc[baseline.index]
+        differences = treatment.to_numpy() - baseline.to_numpy()
+        if len(differences) >= 2:
+            t_stat, p_val = stats.ttest_rel(treatment, baseline)
         else:
             t_stat, p_val = float("nan"), float("nan")
         rows.append({
             "config": name,
-            "mean_diff_vs_baseline": (vals.mean() - baseline_vals.mean()
-                                       if len(baseline_vals) else float("nan")),
+            "n_pairs": len(differences),
+            "mean_diff_vs_baseline": (
+                differences.mean() if len(differences) else float("nan")
+            ),
+            "ci95_mean_diff": t_ci95_half_width(differences),
+            "difference_sd": (
+                np.std(differences, ddof=1)
+                if len(differences) >= 2
+                else float("nan")
+            ),
             "t_stat": t_stat,
             "p_value_raw": p_val,
         })
@@ -238,7 +258,7 @@ def main():
 
     print(
         f"\n=== significance vs '{args.baseline}' "
-        "(Welch's t-test + Holm correction) ==="
+        "(paired t-test by seed + Holm correction) ==="
     )
     comparison = compare_to_baseline(df, args.baseline)
     print(comparison.to_string(index=False))

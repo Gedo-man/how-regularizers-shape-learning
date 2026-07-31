@@ -153,7 +153,7 @@
         </div>
       </div>
       <aside class="run-card">
-        <header>RUN REPORT / 2026-07-30 22:10 UTC</header>
+        <header>RUN REPORT / 2026-07-31 05:44 UTC</header>
         <div class="stats">
           <div class="stat"><span>Conditions</span><strong>5</strong></div>
           <div class="stat"><span>Seeds each</span><strong>3</strong></div>
@@ -162,7 +162,7 @@
         </div>
         <div class="finding">
           <b>Result in one sentence</b>
-          <p>Weight decay leads numerically at 91.18% (+1.14 percentage points versus baseline); Holm-adjusted p = 0.0038.</p>
+          <p>Weight decay leads numerically at 91.18% (+1.14 percentage points versus baseline); Holm-adjusted p = 0.0069.</p>
         </div>
       </aside>
     </div>
@@ -212,11 +212,11 @@
         <h3 style="font-size:30px;margin-top:54px">Comparisons against baseline</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Condition</th><th>Mean difference</th><th>Raw p</th><th>Holm-adjusted p</th><th>At alpha = 0.05</th></tr></thead>
-            <tbody><tr><td>Dropout</td><td>-1.44 pp</td><td>0.0353</td><td>0.0353</td><td><span class='verdict yes'>distinguishable</span></td></tr>
-<tr><td>GroupNorm</td><td>-4.92 pp</td><td>0.0092</td><td>0.0272</td><td><span class='verdict yes'>distinguishable</span></td></tr>
-<tr><td>Label smoothing</td><td>+0.40 pp</td><td>0.0091</td><td>0.0272</td><td><span class='verdict yes'>distinguishable</span></td></tr>
-<tr><td>Weight decay</td><td>+1.14 pp</td><td>0.0010</td><td>0.0038</td><td><span class='verdict yes'>distinguishable</span></td></tr></tbody>
+            <thead><tr><th>Condition</th><th>Paired mean difference</th><th>Paired 95% CI</th><th>Raw paired p</th><th>Holm-adjusted p</th><th>At alpha = 0.05</th></tr></thead>
+            <tbody><tr><td>Dropout</td><td>-1.44 pp</td><td>[-2.51, -0.37] pp</td><td>0.0287</td><td>0.0574</td><td><span class='verdict no'>not distinguishable</span></td></tr>
+<tr><td>GroupNorm</td><td>-4.92 pp</td><td>[-6.84, -2.99] pp</td><td>0.0082</td><td>0.0246</td><td><span class='verdict yes'>distinguishable</span></td></tr>
+<tr><td>Label smoothing</td><td>+0.40 pp</td><td>[+0.10, +0.70] pp</td><td>0.0287</td><td>0.0574</td><td><span class='verdict no'>not distinguishable</span></td></tr>
+<tr><td>Weight decay</td><td>+1.14 pp</td><td>[+0.94, +1.34] pp</td><td>0.0017</td><td>0.0069</td><td><span class='verdict yes'>distinguishable</span></td></tr></tbody>
           </table>
         </div>
       </div>
@@ -250,7 +250,7 @@
         <div class="method-grid">
           <article class="method-card"><h3>Controlled configs</h3><p>The architecture, optimizer, augmentation, epoch count, and seeds are fixed. Each treatment changes exactly one regularization or normalization choice.</p></article>
           <article class="method-card"><h3>Clean evaluation</h3><p>Train accuracy is recomputed in evaluation mode without augmentation or dropout. The generalization gap is therefore train accuracy minus test accuracy under clean transforms.</p></article>
-          <article class="method-card"><h3>Seed-aware inference</h3><p>Means use Student-t confidence intervals. Welch tests compare seed distributions against baseline, and Holm correction controls the family of four comparisons.</p></article>
+          <article class="method-card"><h3>Seed-aware inference</h3><p>Means use Student-t confidence intervals. Treatment effects use matched-seed differences and paired t-tests; Holm correction controls the family of four comparisons.</p></article>
         </div>
         <div class="downloads">
           <a href="data/training_log.csv">training_log.csv</a>
@@ -262,6 +262,6 @@
     </section>
   </main>
 
-  <footer><div class="shell">Generated from results/full/training_log.csv / 2026-07-30 22:10 UTC<br>No server, database, notebook runtime, or JavaScript framework is required.</div></footer>
+  <footer><div class="shell">Generated from results/full/training_log.csv / 2026-07-31 05:44 UTC<br>No server, database, notebook runtime, or JavaScript framework is required.</div></footer>
 </body>
 </html>

@@ -9,6 +9,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from analyze import (
+    compare_to_baseline,
     final_rows_from_log,
     holm_adjust,
     summarize,
@@ -74,6 +75,23 @@ def test_training_log_must_contain_every_epoch():
         raise AssertionError("an incomplete epoch sequence was accepted")
 
 
+def test_baseline_comparison_is_paired_by_seed():
+    df = pd.DataFrame(
+        {
+            "config": ["baseline"] * 3 + ["treatment"] * 3,
+            "seed": [0, 1, 2, 0, 1, 2],
+            "final_test_acc": [1.0, 2.0, 3.0, 2.0, 4.0, 6.0],
+        }
+    )
+    result = compare_to_baseline(df, "baseline").iloc[0]
+    differences = np.array([1.0, 2.0, 3.0])
+    expected_half_width = 4.3026527297 / np.sqrt(3)
+
+    assert result["n_pairs"] == 3
+    assert np.isclose(result["mean_diff_vs_baseline"], differences.mean())
+    assert np.isclose(result["ci95_mean_diff"], expected_half_width)
+
+
 if __name__ == "__main__":
     test_student_t_interval()
     print("PASS: Student-t confidence interval")
@@ -83,3 +101,5 @@ if __name__ == "__main__":
     print("PASS: heterogeneous result sets are rejected")
     test_training_log_must_contain_every_epoch()
     print("PASS: incomplete epoch logs are rejected")
+    test_baseline_comparison_is_paired_by_seed()
+    print("PASS: baseline comparisons pair matching seeds")
