@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How Regularizers Shape Learning: An Ablation Study · Akhil Mavallapalli</title>
+    <link rel="stylesheet" href="../evidence.css" />
+  </head>
+  <body>
+    <main>
+      <a href="../../">← Back to the path</a>
+      <h1>How Regularizers Shape Learning: An Ablation Study</h1>
+      <p class="meta">CIFAR-10 · July 2026 · exploratory study</p>
+      <h2>The question</h2>
+      <p>Most comparisons ask which training recipe scores highest. This one asks how each recipe changes what a network learns, what it forgets, and how well its confidence matches reality.</p><p>The architecture stayed fixed. Each recipe ran for 30 epochs on the same five seeds, and the official test set was used only at the end.</p>
+      <h2>How it was run</h2>
+      <ul><li>The training data was split 45,000 for training and 5,000 for validation, with classes balanced.</li><li>For each training example, the study logged when it was first learned and how often it was later forgotten.</li><li>It also recorded confidence, calibration over 15 bins, weight sizes, and accuracy on corrupted images.</li></ul>
+      <h2>Results</h2>
+      <div class="scroll"><table><tr><th>Recipe</th><th>Test accuracy</th><th>Validation ECE</th><th>Mean forgetting count</th></tr><tr><td>Baseline</td><td>89.3%</td><td>0.043</td><td>1.27</td></tr><tr><td>Weight decay</td><td>90.7%</td><td>0.024</td><td>2.07</td></tr><tr><td>Label smoothing</td><td>89.8%</td><td>0.071</td><td>1.13</td></tr><tr><td>Dropout</td><td>87.8%</td><td>0.026</td><td>1.15</td></tr></table></div><p>ECE is expected calibration error. Lower means the model’s confidence is closer to how often it is right. Values are means over five seeds.</p>
+      <img src="lab/assets/learning_trajectories.png" alt="Training curves for the four recipes over 30 epochs" style="max-width:100%" />
+      <h2>What happened to the hypotheses</h2>
+      <ul><li><strong>Label smoothing would improve calibration.</strong> The opposite happened: calibration error rose by 0.028.</li><li><strong>Dropout would delay learning and increase forgetting.</strong> There was no reliable delay, and forgetting went down slightly.</li></ul>
+      <h2>Limits</h2>
+      <p>Five seeds, one architecture and one dataset. A confirmatory version needs at least ten paired seeds.</p>
+      <h2>Explore</h2>
+      <ul>
+        <li><a href="lab/learning.html">Full results with charts</a></li>
+        <li><a href="lab/model-3d.html">The study's network in 3D</a></li>
+        <li><a href="lab/notebooks/one_step_math.html">One training step, worked out by hand</a></li>
+        <li><a href="lab/ablation.html">The earlier three-seed benchmark</a></li>
+      </ul>
+      <p>Two extra demos look inside a different network, a pretrained ResNet-50 that is not part of the study: a <a href="lab/resnet50-3d.html">3D journey</a> through its layers and an <a href="lab/resnet50-microscope.html">activation microscope</a>.</p>
+      <p><a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning">Code and logged results</a></p>
+    </main>
+  </body>
+</html>

@@ -508,7 +508,7 @@ def main():
         "--smoke-dir",
         default="results/smoke_learning_dynamics_geometry",
     )
-    parser.add_argument("--site-dir", default="report")
+    parser.add_argument("--site-dir", default="portfolio/lab")
     parser.add_argument("--data-dir", default="data")
     args = parser.parse_args()
 
@@ -805,10 +805,9 @@ def main():
 </html>"""
     page = "\n".join(line.rstrip() for line in page.splitlines())
     (site_dir / "learning.html").write_text(page, encoding="utf-8")
-    (site_dir / "index.html").write_text(page, encoding="utf-8")
     print(
         f"learning site ({mode}) -> "
-        f"{site_dir / 'index.html'} and {site_dir / 'learning.html'}"
+        f"{site_dir / 'learning.html'}"
     )
 
 

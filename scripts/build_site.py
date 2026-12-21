@@ -257,7 +257,7 @@ def condition_cards(log: pd.DataFrame) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--results-dir", default="results/full")
-    parser.add_argument("--site-dir", default="report")
+    parser.add_argument("--site-dir", default="portfolio/lab")
     parser.add_argument("--page-name", default="ablation.html")
     parser.add_argument("--baseline", default="baseline")
     args = parser.parse_args()

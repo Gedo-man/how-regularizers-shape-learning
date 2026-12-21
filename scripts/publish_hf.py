@@ -35,7 +35,7 @@ PUBLIC_FILES = [
     "results/full/*.csv",
     "results/learning_dynamics_v1/*.csv",
     "results/learning_dynamics_v1/*.json",
-    "report/**",
+    "portfolio/**",
 ]
 
 
@@ -77,8 +77,8 @@ def main() -> None:
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parents[1]
-    if not (root / "report" / "index.html").exists():
-        raise SystemExit("report/index.html is missing; build the report first")
+    if not (root / "portfolio" / "lab" / "index.html").exists():
+        raise SystemExit("portfolio/lab/index.html is missing; build the report first")
 
     info = HfApi().upload_folder(
         repo_id=args.repo_id,
