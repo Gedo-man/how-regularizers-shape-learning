@@ -1,7 +1,5 @@
 # ML Ablation Study
 
-This README consolidates the project README, dossier, status notes, and operating guidance into one authoritative file.
-
 ## Project goal
 Study how regularization changes learning dynamics, calibration, and representation formation in a fixed CNN trained on CIFAR-10.
 
@@ -16,7 +14,7 @@ The project includes:
 - fixed CNN architecture
 - training and analysis scripts
 - generated results and report outputs
-- an explicit analysis plan and status doc
+- an explicit, frozen analysis plan
 
 The core scientific findings are intentionally honest:
 - H2: label smoothing worsened ECE, contrary to the original hypothesis
@@ -31,14 +29,12 @@ These are not presented as wins. They are real findings that require a stronger 
 - Study design: fixed model + single-factor regularization comparison with paired seeds
 
 ## Model and study design
-The model is a fixed CNN / AblationResNet.
+The model is a fixed CNN / AblationResNet (`src/model.py`), trained from scratch on CIFAR-10: weights start from random initialization and no pretrained weights are used in the study. (The separate ResNet-50 pages in `report/` visualize a pretrained network and are not part of the experiment.)
 
 The architecture stays fixed while the regularization treatment changes. The primary conditions are baseline, weight decay, label smoothing, and dropout. The project keeps the setup strict so the study is about regularization rather than architecture.
 
 ## Project structure
 - `README.md` — overview and usage
-- `PROJECT_DOSSIER.md` — long-form technical dossier
-- `STATUS.md` — honest status and conclusions
 - `src/model.py` — model definition
 - `src/train.py` — training loop
 - `src/train_dynamics.py` — dynamics study training
@@ -68,11 +64,10 @@ The project tracks:
 The project treats the current study as exploratory rather than confirmatory.
 
 ## Current caveats
-The dossier is explicit that:
+Keep these limits in mind:
 - five seeds are exploratory, not definitive
 - the project should not be framed as a confirmatory finding until there are more paired seeds
 - the architecture is not a production benchmark recipe
-- some older docs outside the main status file overstate claims and must be corrected or removed
 
 ## Engineering standards for this project
 - keep the architecture fixed across conditions

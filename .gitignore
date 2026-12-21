@@ -1,34 +1,76 @@
-data/
-!report/data/
+# Datasets (downloaded automatically by src/data.py)
+/data/
+data_cache/
+datasets/
+*.tar.gz
+
+# The published report ships its own small data files
 report/data/*
 !report/data/*.csv
 !report/data/*.md
 !report/data/*.json
 !report/data/resnet50-activations/
+report/data/resnet50-activations/*
 !report/data/resnet50-activations/*.bin
 !report/data/resnet50-activations/manifest.json
-.mplconfig/
-**/.mplconfig/
-results/*
-!results/full/
-!results/full/*.csv
-!results/learning_dynamics_v1/
-results/learning_dynamics_v1/**
-!results/learning_dynamics_v1/*.csv
-!results/learning_dynamics_v1/*.json
-!results/learning_dynamics_v1/*.md
+
+# Results: keep only the final summary tables
+/results/*
+!/results/full/
+/results/full/*
+!/results/full/*.csv
+!/results/learning_dynamics_v1/
+/results/learning_dynamics_v1/*
+!/results/learning_dynamics_v1/*.csv
+!/results/learning_dynamics_v1/*.json
+!/results/learning_dynamics_v1/*.md
+
+# Model checkpoints
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+build/
 .venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mplconfig/
+.ipynb_checkpoints/
+
+# JavaScript build output
 node_modules/
+.next/
 dist/
 .vinext/
 .wrangler/
-.site-git/
-.public-git/
-.next/
 *.tsbuildinfo
-app/
-public/
-site/
+
+# Leftovers of the old generated website (local only)
+/app/
+/public/
+/site/
+.site-git/
+
+# Secrets and logs
+.env
+.env.*
+!.env.example
+*.log
+*.pid
+
+# Local AI-agent config (kept on disk, never pushed)
+.agents/
+.codex/
 .openai/
+.claude/
+
+# OS and editors
+.DS_Store
+.vscode/
+.idea/
