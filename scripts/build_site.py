@@ -329,7 +329,7 @@ def main() -> None:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A reproducible CIFAR-10 ablation study built from public training logs.">
-  <title>ML Ablation Laboratory</title>
+  <title>How Regularizers Shape Learning</title>
   <style>
     :root {{
       --ink: #173b49;
@@ -586,7 +586,7 @@ def main() -> None:
     (site_dir / ".nojekyll").write_text("", encoding="utf-8")
     (site_dir / "README.md").write_text(
         """---
-title: ML Ablation Laboratory
+title: How Regularizers Shape Learning
 emoji: \U0001F4D0
 colorFrom: yellow
 colorTo: green
@@ -595,7 +595,7 @@ app_file: index.html
 pinned: false
 ---
 
-# ML Ablation Laboratory
+# How Regularizers Shape Learning
 
 Static report generated from the public epoch-by-epoch CIFAR-10 training log.
 """,

@@ -1,5 +1,5 @@
 ---
-title: ML Ablation Laboratory
+title: How Regularizers Shape Learning
 emoji: 📐
 colorFrom: yellow
 colorTo: green
@@ -8,6 +8,6 @@ app_file: index.html
 pinned: false
 ---
 
-# ML Ablation Laboratory
+# How Regularizers Shape Learning
 
 Static report generated from the public epoch-by-epoch CIFAR-10 training log.

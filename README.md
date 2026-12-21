@@ -1,4 +1,4 @@
-# ML Ablation Study
+# How Regularizers Shape Learning: An Ablation Study
 
 ## Project goal
 Study how regularization changes learning dynamics, calibration, and representation formation in a fixed CNN trained on CIFAR-10.
