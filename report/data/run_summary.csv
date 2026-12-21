@@ -1,0 +1,16 @@
+config,seed,epochs,metric_definition_version,final_test_acc,final_train_acc,generalization_gap
+baseline,0,30,clean_eval_v1,0.8999,0.97818,0.07828
+baseline,1,30,clean_eval_v1,0.9002,0.97954,0.07934
+baseline,2,30,clean_eval_v1,0.9011,0.97902,0.07792
+dropout,0,30,clean_eval_v1,0.8817,0.9357,0.054
+dropout,1,30,clean_eval_v1,0.885,0.94088,0.05588
+dropout,2,30,clean_eval_v1,0.8914,0.94196,0.05056
+groupnorm,0,30,clean_eval_v1,0.8432,0.91032,0.06712
+groupnorm,1,30,clean_eval_v1,0.8506,0.9033,0.0527
+groupnorm,2,30,clean_eval_v1,0.8599,0.91802,0.05812
+label_smoothing,0,30,clean_eval_v1,0.9035,0.97614,0.07264
+label_smoothing,1,30,clean_eval_v1,0.9056,0.97558,0.06998
+label_smoothing,2,30,clean_eval_v1,0.9042,0.97614,0.07194
+weight_decay,0,30,clean_eval_v1,0.9115,0.97936,0.06786
+weight_decay,1,30,clean_eval_v1,0.9107,0.97844,0.06774
+weight_decay,2,30,clean_eval_v1,0.9132,0.9779,0.0647

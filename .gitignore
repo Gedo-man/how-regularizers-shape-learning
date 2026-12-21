@@ -1,6 +1,9 @@
 data/
 !report/data/
 report/data/*
+!report/data/*.csv
+!report/data/*.md
+!report/data/*.json
 !report/data/resnet50-activations/
 !report/data/resnet50-activations/*.bin
 !report/data/resnet50-activations/manifest.json
@@ -9,6 +12,11 @@ report/data/*
 results/*
 !results/full/
 !results/full/*.csv
+!results/learning_dynamics_v1/
+results/learning_dynamics_v1/**
+!results/learning_dynamics_v1/*.csv
+!results/learning_dynamics_v1/*.json
+!results/learning_dynamics_v1/*.md
 __pycache__/
 *.pyc
 .venv/

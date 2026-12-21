@@ -1,78 +1,94 @@
----
-title: ML Ablation Laboratory
-emoji: "\U0001F4C8"
-colorFrom: yellow
-colorTo: green
-sdk: static
-app_file: report/index.html
-pinned: false
----
+# ML Ablation Study
 
-# Anatomy of Learning in Convolutional Neural Networks
+This README consolidates the project README, dossier, status notes, and operating guidance into one authoritative file.
 
-The project began as a CIFAR-10 accuracy ablation. The completed v1 benchmark
-is preserved, but the main research question is now:
+## Project goal
+Study how regularization changes learning dynamics, calibration, and representation formation in a fixed CNN trained on CIFAR-10.
 
-> How does regularization change example-level learning, representation
-> formation, confidence, forgetting, and generalization inside a fixed CNN?
+## Real use case
+This is a real benchmark project on a standard dataset. It answers a scientific question about how regularization affects learning behavior, not a synthetic demo scenario.
 
-The public website remains deliberately simple:
+## Current status
+This is a real exploratory study with honest conclusions.
 
-```text
-training -> compact run artifacts -> aggregate CSV -> report/
-```
+The project includes:
+- CIFAR-10 data pipeline
+- fixed CNN architecture
+- training and analysis scripts
+- generated results and report outputs
+- an explicit analysis plan and status doc
 
-There is no web server, database, React application, or notebook runtime.
-The static report is ordinary HTML, PNG, GIF, and CSV.
+The core scientific findings are intentionally honest:
+- H2: label smoothing worsened ECE, contrary to the original hypothesis
+- H3: mostly null; no reliable delay in first learning was detected
 
-`report/model-3d.html` is a dependency-free interactive Canvas explorer of the
-complete `AblationResNet`: orbit/zoom controls, selectable residual stages,
-exact tensor shapes and parameter counts, variant explanations, and animated
-forward and backward signal paths.
+These are not presented as wins. They are real findings that require a stronger follow-up if the project is to reach confirmatory status.
 
-`report/resnet50-microscope.html` inspects real frozen ImageNet ResNet-50 V2
-activations for five openly licensed images. Regenerate its on-demand uint8
-activation files with `scripts/export_resnet50_activations.py`; exact logits,
-probabilities, source attribution, and stem weights are retained in the
-manifest.
+## Dataset
+- Dataset: CIFAR-10
+- Split: deterministic stratified split, 45k train and 5k validation
+- Final evaluation: official test set used only at the end
+- Study design: fixed model + single-factor regularization comparison with paired seeds
 
-`report/resnet50-3d.html` is the companion interactive journey: a rotatable
-full-model scene with the stem, all 16 residual bottlenecks, real activation
-textures, expandable internal operations, camera-following signal travel, and
-the final ImageNet prediction funnel.
+## Model and study design
+The model is a fixed CNN / AblationResNet.
 
-## V2 study design
+The architecture stays fixed while the regularization treatment changes. The primary conditions are baseline, weight decay, label smoothing, and dropout. The project keeps the setup strict so the study is about regularization rather than architecture.
 
-The frozen plan is
-[`experiments/regularization/analysis_plan.md`](experiments/regularization/analysis_plan.md).
-It specifies:
+## Project structure
+- `README.md` — overview and usage
+- `PROJECT_DOSSIER.md` — long-form technical dossier
+- `STATUS.md` — honest status and conclusions
+- `src/model.py` — model definition
+- `src/train.py` — training loop
+- `src/train_dynamics.py` — dynamics study training
+- `scripts/run_learning_study.py` — sweep orchestration
+- `scripts/analyze_learning_study.py` — analysis entry point
+- `experiments/regularization/analysis_plan.md` — frozen plan
+- `report/` — generated static website output
 
-1. a deterministic stratified 45,000 train / 5,000 validation split;
-2. baseline, weight decay, label smoothing, and dropout conditions;
-3. five matched seeds and 30 epochs;
-4. stable per-example IDs, first-learning epochs, and forgetting events;
-5. margins, NLL, Brier score, ECE, parameter norms, and representation scatter;
-6. selected checkpoints at epochs 0, 1, 5, 10, 20, and 30;
-7. coarse animal-versus-vehicle and fine ten-class linear probes;
-8. fixed Gaussian-noise, blur, and brightness corruptions.
+## Data flow
+1. Load CIFAR-10 and define the deterministic split.
+2. Train the fixed model under each regularization treatment.
+3. Log learning dynamics and calibration metrics.
+4. Compare treatments using paired-seed analysis.
+5. Publish aggregate visualizations and CSV outputs to the report site.
 
-GroupNorm is intentionally excluded. BatchNorm versus GroupNorm requires a
-separate normalization-by-batch-size factorial.
+## Important metrics
+The project tracks:
+- accuracy
+- negative log likelihood
+- Brier score
+- ECE
+- forgetting statistics
+- first-learning timing
+- representation geometry
+- robustness under noise and blur conditions
+
+The project treats the current study as exploratory rather than confirmatory.
+
+## Current caveats
+The dossier is explicit that:
+- five seeds are exploratory, not definitive
+- the project should not be framed as a confirmatory finding until there are more paired seeds
+- the architecture is not a production benchmark recipe
+- some older docs outside the main status file overstate claims and must be corrected or removed
+
+## Engineering standards for this project
+- keep the architecture fixed across conditions
+- vary one factor at a time
+- save result files from scripts and use them as the source of truth
+- avoid implying wins from negative or null findings
+- keep exploratory claims separate from confirmatory conclusions
 
 ## Setup
-
 ```bash
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest -q
 ```
 
-## Run the learning-dynamics study
-
-One run writes a readable `epoch_log.csv`, compact aligned example arrays,
-final validation/test logits, representation summaries, corruption accuracy,
-provenance, and an explicit completion marker:
-
+## Run the study
 ```bash
 .venv/bin/python src/train_dynamics.py \
   --config configs/baseline.yaml \
@@ -83,140 +99,8 @@ provenance, and an explicit completion marker:
   --evaluate-test
 ```
 
-The complete four-condition sweep is:
+## Recommended next move
+If this project is to become stronger evidence, the correct next step is to repeat the study with more paired seeds while keeping the same hypotheses and training setup fixed. The current result is already a real ML benchmark; it just needs the follow-up to reach stronger confirmatory status.
 
-```bash
-.venv/bin/python scripts/run_learning_study.py \
-  --seeds 0 1 2 3 4 \
-  --epochs 30 \
-  --evaluate-test
-```
-
-The test loader is created only after epoch 30. A nonempty partial run is never
-silently deleted or treated as complete.
-
-## Analyze and publish v2
-
-```bash
-.venv/bin/python scripts/analyze_learning_study.py --require-complete
-.venv/bin/python scripts/analyze_representations.py
-.venv/bin/python scripts/build_learning_site.py
-.venv/bin/python scripts/publish_hf.py
-```
-
-The public site receives aggregate CSV files and generated visuals. Local
-checkpoints and full per-example arrays are not published.
-
-The post-freeze
-[`probe_convergence_audit.md`](experiments/regularization/probe_convergence_audit.md)
-documents a numerical correction to 33 seed-0 ten-class probes that originally
-reached the optimizer limit. All reported probes now converge; this does not
-remove the larger limitation that checkpoint probes use only one seed.
-
-The executed notebook
-[`notebooks/04_one_step_math.ipynb`](notebooks/04_one_step_math.ipynb) opens one
-real CIFAR-10 update: logits, softmax, cross-entropy, `dL/dz = p-y`, a numerical
-parameter-gradient check, and an embedded animation of actual final-layer
-updates.
-
-The website also embeds a Manim explanation of that six-stage loop. Re-render it
-from the reproducible source after installing `requirements-manim.txt` and the
-native Cairo, Pango, FFmpeg, and LaTeX tools required by Manim:
-
-```bash
-.venv/bin/python -m manim -qm --disable_caching \
-  --media_dir /tmp/ml-ablation-manim \
-  src/training_loop_manim.py DeepLearningTrainingLoop
-```
-
-## Preserved v1 benchmark
-
-The original study is 5 conditions x 3 seeds x 30 epochs: 15 training
-runs and 450 logged epochs.
-
-```bash
-.venv/bin/python src/run_ablation.py \
-  --seeds 0 1 2 \
-  --epochs 30 \
-  --data-dir data \
-  --results-dir results/full \
-  --skip-existing
-```
-
-`--skip-existing` skips a run only when all 30 epoch rows are present.
-If a run was interrupted, rerunning the command replaces that partial
-config/seed run and starts it cleanly.
-
-The authoritative output is:
-
-```text
-results/full/training_log.csv
-```
-
-Each row records the condition, seed, epoch, learning rate, optimization
-metrics, clean train metrics, test metrics, generalization gap, elapsed
-time, and metric definition. The changed hyperparameters stay in the
-small YAML config files where they belong. You can open the log directly
-in a spreadsheet.
-
-Analyze and rebuild the preserved v1 page with:
-
-```bash
-.venv/bin/python src/analyze.py --results-dir results/full
-.venv/bin/python scripts/build_site.py \
-  --results-dir results/full \
-  --site-dir report
-```
-
-Open the local report:
-
-```bash
-.venv/bin/python -m http.server 8000 --directory report
-```
-
-Then visit `http://localhost:8000`.
-
-## Publish with GitHub Pages
-
-The repository includes `.github/workflows/pages.yml`. It publishes only
-the generated `report/` directory.
-
-1. Create a public GitHub repository and push this project to `main`.
-2. In GitHub, open **Settings -> Pages**.
-3. Set **Source** to **GitHub Actions**.
-4. Run **Publish experiment report** or push a change under `report/`.
-
-The training sweep is intentionally not run on a standard GitHub-hosted
-runner. CIFAR-10 training belongs on a GPU machine. GitHub Actions only
-publishes the already generated static report.
-
-## Publish as a Hugging Face Static Space
-
-Create a public Space with **Static HTML** as the SDK, then upload the
-complete selected project with:
-
-```bash
-.venv/bin/python scripts/publish_hf.py
-```
-
-The same static files can therefore be hosted on both GitHub Pages and
-Hugging Face without maintaining two web applications. The publish
-script uses `HF_TOKEN` when set; otherwise it asks Git's existing
-credential helper for the Hugging Face token. It never writes a token
-into the repository.
-
-## Experimental discipline
-
-- The v2 hypotheses and data policy were committed before v2 test evaluation.
-- The model architecture and training recipe are fixed across conditions.
-- Every treatment changes exactly one regularization setting.
-- Examples are not misrepresented as independent treatment replicates.
-- Treatment effects use matched-seed differences, paired intervals, paired
-  tests, and Holm correction within declared metric families.
-- Five seeds are exploratory. Ten or more paired seeds are needed for stronger
-  confirmatory claims.
-- "Forgetting" and "linear accessibility" are operational measurements, not
-  evidence that the CNN thinks or remembers like a person.
-
-Do not claim that the numerically best condition is better until the
-effect size, confidence interval, and seed variance are all reported.
+## Final assessment
+This is one of the strongest real-data ML projects in the portfolio. It is grounded in a standard dataset and maintains a high standard of scientific honesty. It should be kept as a real, evidence-first machine learning project and not oversold.

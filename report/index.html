@@ -3,210 +3,496 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Anatomy of Learning in CNNs</title>
+  <title>ML Ablation Laboratory</title>
   <style>
-    :root {
-      --ink:#163f4c; --paper:#f3eddf; --white:#fffaf0; --coral:#d95f43;
-      --gold:#d79a20; --teal:#198c82; --line:rgba(22,63,76,.22);
+    :root{
+      --bg:#0f1518;
+      --panel:#172126;
+      --panel-2:#11181c;
+      --paper:#f1e7d1;
+      --muted:#97a7ad;
+      --line:#2b3a40;
+      --brown:#9f5d39;
+      --brown-2:#6f3d2b;
+      --gold:#d2a339;
+      --blue:#3ca4c2;
+      --green:#71b48d;
+      --shadow:0 24px 60px rgba(0,0,0,.35);
     }
-    * { box-sizing:border-box; }
-    body {
-      margin:0; color:var(--ink); font-family:Georgia,serif;
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      color:var(--paper);
+      font-family:Georgia,serif;
       background:
-        radial-gradient(circle at 85% 8%, rgba(215,154,32,.22), transparent 24rem),
-        repeating-linear-gradient(0deg, transparent 0 31px, rgba(22,63,76,.045) 32px),
-        var(--paper);
+        radial-gradient(circle at 15% 10%, rgba(61,164,194,.12), transparent 24rem),
+        radial-gradient(circle at 78% 8%, rgba(210,163,57,.14), transparent 28rem),
+        linear-gradient(180deg, #0e1518, #0d1114 70%, #0a0d0f);
     }
-    a { color:inherit; }
-    .shell { width:min(1180px,calc(100% - 36px)); margin:auto; }
-    nav { position:sticky;top:0;z-index:5;background:rgba(243,237,223,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(9px); }
-    nav .shell { min-height:66px;display:flex;align-items:center;gap:24px; }
-    nav a { font:700 12px/1 Arial,sans-serif;text-decoration:none;text-transform:uppercase;letter-spacing:.08em; }
-    nav .brand { margin-right:auto;font-family:Georgia,serif;font-size:16px;text-transform:none;letter-spacing:0; }
-    .tag { border:1px solid var(--ink);padding:9px 11px;font:11px monospace; }
-    .hero { min-height:690px;display:grid;grid-template-columns:1.5fr .72fr;gap:70px;align-items:center;padding:80px 0; }
-    .eyebrow { color:var(--coral);font:700 12px monospace;letter-spacing:.16em;text-transform:uppercase; }
-    h1 { font-size:clamp(55px,7.5vw,104px);line-height:.91;letter-spacing:-.052em;font-weight:500;margin:22px 0 28px; }
-    .lede { font-size:23px;line-height:1.48;color:#526f78;max-width:780px; }
-    .hero-card { border:1px solid var(--ink);background:var(--white);box-shadow:13px 13px var(--gold); }
-    .hero-card h2 { font-size:21px;margin:0;padding:20px;border-bottom:1px solid var(--line); }
-    .hero-card ol { margin:0;padding:22px 22px 22px 42px; }
-    .hero-card li { margin:0 0 15px;line-height:1.4; }
-    .warning { background:var(--gold);border-block:1px solid var(--ink);padding:20px 0;font:700 15px/1.5 Arial,sans-serif; }
-    section { padding:86px 0;border-bottom:1px solid var(--line); }
-    .section-head { display:grid;grid-template-columns:120px 1fr;gap:26px;margin-bottom:40px; }
-    .section-no { color:var(--coral);font:700 12px monospace; }
-    h2 { font-size:clamp(40px,5vw,68px);line-height:1;letter-spacing:-.035em;font-weight:500;margin:0; }
-    h3 { font-size:27px;margin:34px 0 14px; }
-    p,li { line-height:1.6; }
-    .pipeline { display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--line); }
-    .step { min-height:150px;padding:18px;border-right:1px solid var(--line);background:rgba(255,250,240,.72); }
-    .step:last-child { border:0; }
-    .step b { display:block;font:11px monospace;color:var(--coral);margin-bottom:24px; }
-    .step span { font-size:17px;line-height:1.3; }
-    .equation { background:var(--ink);color:white;padding:26px;font:17px/1.8 monospace;overflow:auto; }
-    .two { display:grid;grid-template-columns:1fr 1fr;gap:28px; }
-    .figure { margin:0;background:var(--white);border:1px solid var(--line);padding:16px;box-shadow:9px 9px #e4d8c0; }
-    .figure img,.figure video { display:block;width:100%;height:auto; }
-    figcaption { padding:12px 4px 2px;font:12px/1.5 Arial,sans-serif;color:#5c747c; }
-    .cards { display:grid;grid-template-columns:repeat(5,1fr);gap:16px; }
-    .card { background:var(--white);border-top:4px solid var(--coral);padding:20px; }
-    .card b { color:var(--coral);font:12px monospace; }
-    .card h3 { font-size:20px;margin:15px 0 10px; }
-    .table-wrap { overflow:auto;border:1px solid var(--line);background:var(--white); }
-    table { width:100%;border-collapse:collapse;min-width:920px; }
-    th { background:var(--ink);color:white;text-align:left;font:700 10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.07em; }
-    th,td { padding:13px 14px;border-bottom:1px solid var(--line); }
-    td { font:14px Arial,sans-serif; }
-    .swatch { display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px; }
-    .pending { border:1px dashed var(--coral);padding:22px;background:rgba(255,250,240,.6); }
-    .downloads { display:flex;flex-wrap:wrap;gap:10px;margin-top:26px; }
-    .downloads a { border:1px solid var(--ink);background:var(--white);padding:10px 12px;text-decoration:none;font:700 11px Arial,sans-serif; }
-    footer { padding:34px 0 50px;font:12px/1.7 monospace; }
-    @media(max-width:900px) {
-      nav a:not(.brand) {display:none} .hero,.two {grid-template-columns:1fr}
-      .pipeline {grid-template-columns:repeat(3,1fr)} .cards {grid-template-columns:1fr 1fr}
+    a{color:inherit}
+    .shell{width:min(1240px,calc(100% - 32px));margin:auto}
+    .topbar{
+      position:sticky;top:0;z-index:50;
+      background:rgba(13,17,20,.82);
+      backdrop-filter:blur(12px);
+      border-bottom:1px solid rgba(255,255,255,.08);
     }
-    @media(max-width:600px) {
-      .hero {padding-top:55px} h1 {font-size:53px} .section-head {grid-template-columns:1fr}
-      .pipeline,.cards {grid-template-columns:1fr} .step {border-right:0;border-bottom:1px solid var(--line);min-height:0}
+    .topbar .shell{
+      min-height:74px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 0;
+    }
+    .brand{
+      margin-right:auto;text-decoration:none;
+      display:flex;flex-direction:column;gap:2px;
+    }
+    .brand strong{
+      font-size:18px;letter-spacing:-.02em;
+    }
+    .brand span{
+      color:var(--muted);font:11px/1.3 monospace;letter-spacing:.14em;text-transform:uppercase;
+    }
+    .tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .tab{
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.03);
+      color:var(--paper);
+      padding:10px 13px;
+      font:700 11px/1 monospace;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      cursor:pointer;
+      border-radius:999px;
+    }
+    .tab:hover,.tab.active{
+      border-color:rgba(61,164,194,.75);
+      color:#bfe8f4;
+      background:rgba(61,164,194,.10);
+    }
+    .hero{
+      padding:42px 0 22px;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns:1.35fr .85fr;
+      gap:22px;
+      align-items:stretch;
+    }
+    .headline{
+      border:1px solid rgba(255,255,255,.08);
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      padding:28px;
+      overflow:hidden;
+      position:relative;
+    }
+    .headline::after{
+      content:"";
+      position:absolute;inset:auto -10% -35% auto;
+      width:320px;height:320px;border-radius:50%;
+      background:radial-gradient(circle, rgba(61,164,194,.18), transparent 70%);
+      pointer-events:none;
+    }
+    .kicker{
+      color:var(--gold);
+      font:700 11px monospace;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+    }
+    h1{
+      margin:12px 0 16px;
+      font-size:clamp(42px,6vw,82px);
+      line-height:.92;
+      letter-spacing:-.05em;
+      font-weight:500;
+      max-width:11ch;
+    }
+    .lede{
+      margin:0;
+      max-width:72ch;
+      font-size:19px;
+      line-height:1.55;
+      color:#bac6cb;
+    }
+    .meta{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;
+      margin-top:22px;
+      position:relative;
+      z-index:1;
+    }
+    .meta div{
+      border:1px solid rgba(255,255,255,.09);
+      background:rgba(9,12,14,.32);
+      border-radius:18px;
+      padding:14px 15px;
+    }
+    .meta span{
+      display:block;
+      color:var(--muted);
+      font:10px monospace;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      margin-bottom:8px;
+    }
+    .meta strong{font:700 13px monospace}
+    .side{
+      border:1px solid rgba(255,255,255,.08);
+      background:linear-gradient(180deg, rgba(23,33,38,.98), rgba(17,24,28,.98));
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      padding:22px;
+    }
+    .side h2{
+      margin:0 0 10px;
+      font-size:26px;
+      line-height:1;
+      font-weight:500;
+    }
+    .side p{margin:0;color:#b8c3c7;line-height:1.55;font-size:15px}
+    .chiprow{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 18px}
+    .chip{
+      border-radius:999px;
+      padding:8px 11px;
+      font:700 10px monospace;
+      letter-spacing:.09em;
+      text-transform:uppercase;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.03);
+      color:#d8e4e7;
+    }
+    .chip.blue{border-color:rgba(60,164,194,.35);background:rgba(60,164,194,.08)}
+    .chip.gold{border-color:rgba(210,163,57,.35);background:rgba(210,163,57,.08)}
+    .chip.brown{border-color:rgba(159,93,57,.35);background:rgba(159,93,57,.08)}
+    .cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .cta{
+      text-decoration:none;
+      border-radius:14px;
+      padding:11px 14px;
+      font:700 11px monospace;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.03);
+    }
+    .cta.primary{background:rgba(60,164,194,.15);border-color:rgba(60,164,194,.65);color:#cdf2fb}
+    .content{padding:18px 0 48px}
+    .panel{
+      display:none;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(23,33,38,.88);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .panel.active{display:block}
+    .panel-head{
+      padding:22px 22px 0;
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:16px;
+      flex-wrap:wrap;
+    }
+    .panel-head h2{
+      margin:0;
+      font-size:30px;
+      font-weight:500;
+      line-height:1;
+    }
+    .panel-head p{
+      margin:0;
+      color:var(--muted);
+      font:11px monospace;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+    }
+    .panel-body{padding:20px 22px 22px}
+    .frame{
+      width:100%;
+      min-height:780px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:20px;
+      background:#0d1114;
+    }
+    .split{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+    }
+    .card{
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.03);
+      border-radius:20px;
+      padding:18px;
+    }
+    .card h3{margin:0 0 8px;font-size:20px;font-weight:500}
+    .card p{margin:0;color:#b9c4c8;line-height:1.6;font-size:15px}
+    .list{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+    .list li{
+      padding:12px 14px;
+      border-radius:14px;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.06);
+      color:#d9e4e7;
+      line-height:1.5;
+    }
+    .list b{color:var(--blue)}
+    .links{display:flex;flex-wrap:wrap;gap:10px}
+    .links a{
+      text-decoration:none;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.03);
+      padding:10px 12px;
+      border-radius:12px;
+      font:700 11px monospace;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+    .links a:hover{border-color:rgba(61,164,194,.7);color:#cef1fa}
+    .fineprint{
+      padding:18px 0 34px;
+      color:var(--muted);
+      font:12px/1.7 monospace;
+    }
+    @media (max-width: 900px){
+      .hero-grid,.split{grid-template-columns:1fr}
+      .frame{min-height:650px}
+      h1{max-width:none}
+    }
+    @media (max-width: 640px){
+      .shell{width:min(100% - 20px,1240px)}
+      .panel-head{padding:18px 16px 0}
+      .panel-body{padding:16px}
+      .headline,.side,.panel{border-radius:22px}
+      .meta{grid-template-columns:1fr}
+      .frame{min-height:560px}
     }
   </style>
 </head>
 <body>
-  <nav><div class="shell">
-    <a class="brand" href="index.html">ML Laboratory / Anatomy of Learning</a>
-    <a href="ablation.html">V1 benchmark</a>
-    <a href="#math">Math</a><a href="#evidence">Evidence</a><a href="#hypotheses">Hypotheses</a>
-    <a href="#limits">Limits</a><span class="tag">20 / 20 runs complete</span>
-  </div></nav>
-  <main>
-    <header class="shell hero">
-      <div>
-        <p class="eyebrow">CIFAR-10 / regularization / representation formation</p>
-        <h1>What changes inside a CNN while it learns?</h1>
-        <p class="lede">A log-first study of how a fixed convolutional network learns individual examples, forms class geometry, becomes confident, forgets, and generalizes under four regularization conditions.</p>
+  <header class="topbar">
+    <div class="shell">
+      <a class="brand" href="#overview">
+        <strong>ML Ablation Laboratory</strong>
+        <span>one site, tabbed modules, static hosting</span>
+      </a>
+      <nav class="tabs" aria-label="Site tabs">
+        <button class="tab active" data-tab="overview">Overview</button>
+        <button class="tab" data-tab="learning">Learning study</button>
+        <button class="tab" data-tab="resnet3d">ResNet 3D</button>
+        <button class="tab" data-tab="microscope">Microscope</button>
+        <button class="tab" data-tab="math">Math notebook</button>
+        <button class="tab" data-tab="links">Exports</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" id="overview">
+      <div class="hero-grid">
+        <article class="headline">
+          <div class="kicker">Visual learning system / static publish / real artifacts</div>
+          <h1>One website for the math, the model, and the evidence.</h1>
+          <p class="lede">
+            This is the cleanest form of the project: one landing page with tabs,
+            direct access to the learning study, the 3D model journey, the
+            activation microscope, and the executed notebook. The site stays
+            static, inspectable, and publishable on GitHub Pages or Hugging Face.
+          </p>
+          <div class="meta">
+            <div><span>Current scope</span><strong>Learning dynamics + ResNet-50 inspection</strong></div>
+            <div><span>Hosting target</span><strong>Static HTML, no backend required</strong></div>
+            <div><span>Visual language</span><strong>Warm brown + blue, high contrast</strong></div>
+            <div><span>Best use</span><strong>Teaching, demos, and model debugging</strong></div>
+          </div>
+        </article>
+        <aside class="side">
+          <h2>What changed</h2>
+          <p>
+            The old version scattered the project across separate pages. This
+            version keeps the same artifacts but presents them as a single
+            product. That is better for portfolio review because the reader
+            understands the hierarchy immediately.
+          </p>
+          <div class="chiprow">
+            <span class="chip blue">interactive</span>
+            <span class="chip gold">static deploy</span>
+            <span class="chip brown">real activations</span>
+            <span class="chip">executed notebook</span>
+          </div>
+          <div class="card">
+            <h3>Open-source reference points</h3>
+            <p>
+              Good public examples to benchmark against are ConvLens for XAI,
+              Neuroglancer for heavy interactive volume viewing, and ConvNetJS
+              for in-browser model interaction. They all make one thing clear:
+              the interface has to reduce cognitive load, not add ornament.
+            </p>
+          </div>
+        </aside>
       </div>
-      <aside class="hero-card">
-        <h2>The intellectual shift</h2>
-        <ol>
-          <li>Open one update mathematically.</li>
-          <li>Track every example by stable ID.</li>
-          <li>Measure margins and calibration.</li>
-          <li>Measure representation geometry.</li>
-          <li>Compare conditions with paired seeds.</li>
-        </ol>
-      </aside>
-    </header>
-    <div class="warning"><div class="shell">Five paired seeds are exploratory, not definitive. Effect sizes and intervals matter more than a winner label.</div></div>
+    </section>
 
-    <section id="math"><div class="shell">
-      <div class="section-head"><span class="section-no">01 / ONE STEP</span><h2>The training loop is repeated calculus.</h2></div>
-      <div class="pipeline">
-        <div class="step"><b>01</b><span>Image tensor<br>3 x 32 x 32</span></div>
-        <div class="step"><b>02</b><span>Convolutions build features</span></div>
-        <div class="step"><b>03</b><span>Classifier emits 10 logits</span></div>
-        <div class="step"><b>04</b><span>Softmax makes probabilities</span></div>
-        <div class="step"><b>05</b><span>Cross-entropy scores error</span></div>
-        <div class="step"><b>06</b><span>SGD changes parameters</span></div>
-      </div>
-      <figure class="figure" style="margin-top:28px">
-        <video controls muted loop playsinline preload="metadata">
-          <source src="assets/training_loop_manim.mp4" type="video/mp4">
-          Your browser cannot play the MP4 animation. Download it below instead.
-        </video>
-        <figcaption>A reproducible Manim scene of one coherent numerical training step. The logits, softmax probabilities, cross-entropy, logit derivative, and SGD arithmetic are computed by the scene source rather than drawn as decorative values.</figcaption>
-      </figure>
-      <h3>The key derivative</h3>
-      <div class="equation">p_k = exp(z_k) / sum_j exp(z_j)<br>L = -log(p_y)<br>dL/dz_k = p_k - 1[k = y]<br>dL/dW = (p - y_one_hot) h^T</div>
-      <p>The executed notebook verifies the loss against PyTorch, compares every logit derivative with autograd, checks one actual CNN weight by centered finite differences, and animates 30 real final-layer gradient steps.</p>
-      <div class="downloads"><a href="resnet50-3d.html">Travel through ResNet-50 in 3D</a><a href="resnet50-microscope.html">Inspect real ResNet-50 neurons</a><a href="model-3d.html">Explore the study model in interactive 3D</a><a href="notebooks/one_step_math.html">Open executed math notebook</a><a href="assets/training_loop_manim.mp4">Download Manim animation</a><a href="data/learning_analysis_plan.md">Read frozen analysis plan</a></div>
-    </div></section>
+    <section class="content">
+      <article class="panel active" data-panel="overview">
+        <div class="panel-head">
+          <div>
+            <p>Current entry point</p>
+            <h2>Dashboard overview</h2>
+          </div>
+          <div class="links">
+            <a href="learning.html">Open learning page</a>
+            <a href="resnet50-3d.html">Open ResNet 3D</a>
+            <a href="resnet50-microscope.html">Open microscope</a>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="split">
+            <div class="card">
+              <h3>What the site contains</h3>
+              <ul class="list">
+                <li><b>Learning study:</b> paired runs, epochs, calibration, margins, forgetting, probes.</li>
+                <li><b>ResNet 3D:</b> the full inference journey through a frozen pretrained network.</li>
+                <li><b>Microscope:</b> real activation tensors, top-5 outputs, and per-layer inspection.</li>
+                <li><b>Notebook:</b> executed math, not a placeholder screenshot.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>What I would improve next</h3>
+              <ul class="list">
+                <li>Unify the color system across all pages.</li>
+                <li>Use one shared header and one shared tab component.</li>
+                <li>Compress the dense sections into expandable cards.</li>
+                <li>Replace plain link lists with visual thumbnails and summaries.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
 
-    <section id="evidence"><div class="shell">
-      <div class="section-head"><span class="section-no">02 / TRAJECTORY</span><h2>Accuracy is only one projection of learning.</h2></div>
-      <div class="two">
-        <figure class="figure"><img src="assets/learning_trajectories.png" alt="Actual train and validation trajectories"><figcaption>Lines are generated from the epoch CSV. Full-study bands span the five paired seeds.</figcaption></figure>
-        <figure class="figure"><img src="assets/learning_training.gif" alt="Animated accuracy and calibration trajectories"><figcaption>Accuracy and calibration evolve together but need not improve together.</figcaption></figure>
-      </div>
-      <figure class="figure" style="margin-top:28px"><img src="assets/learning_mechanisms.png" alt="Norm, geometry, calibration, and margin trajectories"><figcaption>Four mechanisms: parameter scale, representation separation, calibration error, and decision margin.</figcaption></figure>
+      <article class="panel" data-panel="learning">
+        <div class="panel-head">
+          <div>
+            <p>Regularization / learning dynamics</p>
+            <h2>Learning study</h2>
+          </div>
+          <div class="links">
+            <a href="learning.html">Open full page</a>
+            <a href="assets/learning_training.gif">Training GIF</a>
+            <a href="assets/learning_trajectories.png">Trajectories</a>
+          </div>
+        </div>
+        <div class="panel-body">
+          <iframe class="frame" src="learning.html" title="Learning dynamics report"></iframe>
+        </div>
+      </article>
 
-        <figure class="figure">
-          <img src="assets/learning_events.png" alt="First learning and forgetting summaries">
-          <figcaption>These quantities come from the complete correctness trajectory of every training example.</figcaption>
-        </figure>
+      <article class="panel" data-panel="resnet3d">
+        <div class="panel-head">
+          <div>
+            <p>Frozen ImageNet ResNet-50</p>
+            <h2>3D model journey</h2>
+          </div>
+          <div class="links">
+            <a href="resnet50-3d.html">Open full page</a>
+            <a href="resnet50-microscope.html">Open microscope</a>
+          </div>
+        </div>
+        <div class="panel-body">
+          <iframe class="frame" src="resnet50-3d.html" title="ResNet-50 3D journey"></iframe>
+        </div>
+      </article>
 
+      <article class="panel" data-panel="microscope">
+        <div class="panel-head">
+          <div>
+            <p>Real activations / channel view / class scores</p>
+            <h2>Activation microscope</h2>
+          </div>
+          <div class="links">
+            <a href="resnet50-microscope.html">Open full page</a>
+            <a href="data/resnet50-activations/manifest.json">Manifest</a>
+          </div>
+        </div>
+        <div class="panel-body">
+          <iframe class="frame" src="resnet50-microscope.html" title="ResNet-50 activation microscope"></iframe>
+        </div>
+      </article>
 
-        <figure class="figure">
-          <img src="assets/most_forgotten.png" alt="Most-forgotten CIFAR-10 examples">
-          <figcaption>High forgetting is an operational event count, not evidence of human-like memory.</figcaption>
-        </figure>
+      <article class="panel" data-panel="math">
+        <div class="panel-head">
+          <div>
+            <p>Executed notebook / numerical check</p>
+            <h2>Math notebook</h2>
+          </div>
+          <div class="links">
+            <a href="notebooks/one_step_math.html">Open notebook</a>
+            <a href="assets/training_loop_manim.mp4">Manim MP4</a>
+          </div>
+        </div>
+        <div class="panel-body">
+          <iframe class="frame" src="notebooks/one_step_math.html" title="Executed one-step math notebook"></iframe>
+        </div>
+      </article>
 
+      <article class="panel" data-panel="links">
+        <div class="panel-head">
+          <div>
+            <p>Static exports / deployment</p>
+            <h2>Artifacts and links</h2>
+          </div>
+          <div class="links">
+            <a href="ablation.html">V1 benchmark</a>
+            <a href="model-3d.html">Study model 3D</a>
+            <a href="README.md">Report notes</a>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="split">
+            <div class="card">
+              <h3>Good publication stack</h3>
+              <p>
+                GitHub Pages is the cleanest default for a public static site.
+                Hugging Face Spaces is also fine if you want the project to
+                feel more like an interactive demo gallery. Keep the code
+                static unless you genuinely need server-side inference.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Useful links</h3>
+              <div class="links" style="margin-top:12px">
+                <a href="assets/training_loop_manim.mp4">Training animation</a>
+                <a href="assets/accuracy_summary.png">Accuracy summary</a>
+                <a href="assets/learning_mechanisms.png">Mechanisms</a>
+                <a href="data/learning_analysis_plan.md">Analysis plan</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
 
-        <figure class="figure">
-          <img src="assets/linear_probes.png" alt="Coarse and fine linear probe results">
-          <figcaption>All fits converged after the disclosed numerical retry. These probes use seed 0 only and measure linear accessibility, not consciousness or a human-like concept.</figcaption>
-        </figure>
-
-      <h3>Condition-level outcomes</h3>
-      <div class="table-wrap"><table><thead><tr><th>Condition</th><th>Seeds</th><th>Test accuracy</th><th>Validation ECE</th><th>Parameter norm</th><th>Separation ratio</th><th>Mean forgetting</th><th>Forgetting-margin rho</th><th>Forgetting-distance rho</th></tr></thead><tbody><tr><td><span class='swatch' style='background:#163f4c'></span>Baseline</td><td>5</td><td>89.28%</td><td>0.0430</td><td>71.92</td><td>0.653</td><td>1.274</td><td>-0.665</td><td>0.110</td></tr>
-<tr><td><span class='swatch' style='background:#d95f43'></span>Dropout</td><td>5</td><td>87.79%</td><td>0.0263</td><td>72.79</td><td>0.534</td><td>1.150</td><td>-0.628</td><td>0.083</td></tr>
-<tr><td><span class='swatch' style='background:#198c82'></span>Label smoothing</td><td>5</td><td>89.78%</td><td>0.0710</td><td>62.08</td><td>0.630</td><td>1.134</td><td>-0.597</td><td>0.296</td></tr>
-<tr><td><span class='swatch' style='background:#d79a20'></span>Weight decay</td><td>5</td><td>90.65%</td><td>0.0239</td><td>30.66</td><td>1.504</td><td>2.066</td><td>-0.663</td><td>0.170</td></tr></tbody></table></div>
-      <h3>Matched-seed treatment effects</h3>
-      <div class="table-wrap"><table><thead><tr><th>Metric</th><th>Treatment</th><th>Mean difference</th><th>Paired 95% CI</th><th>Holm p</th><th>Significant</th></tr></thead><tbody><tr><td>test accuracy</td><td>Weight decay</td><td>+0.0137</td><td>[+0.0115, +0.0160]</td><td>0.0002</td><td>yes</td></tr>
-<tr><td>test accuracy</td><td>Label smoothing</td><td>+0.0050</td><td>[+0.0009, +0.0091]</td><td>0.0275</td><td>yes</td></tr>
-<tr><td>test accuracy</td><td>Dropout</td><td>-0.0148</td><td>[-0.0190, -0.0107]</td><td>0.0011</td><td>yes</td></tr>
-<tr><td>validation nll</td><td>Weight decay</td><td>-0.0682</td><td>[-0.0781, -0.0584]</td><td>0.0001</td><td>yes</td></tr>
-<tr><td>validation nll</td><td>Label smoothing</td><td>+0.0092</td><td>[+0.0023, +0.0161]</td><td>0.0407</td><td>yes</td></tr>
-<tr><td>validation nll</td><td>Dropout</td><td>+0.0171</td><td>[+0.0029, +0.0312]</td><td>0.0407</td><td>yes</td></tr>
-<tr><td>validation ece</td><td>Weight decay</td><td>-0.0191</td><td>[-0.0223, -0.0159]</td><td>0.0002</td><td>yes</td></tr>
-<tr><td>validation ece</td><td>Label smoothing</td><td>+0.0280</td><td>[+0.0222, +0.0339]</td><td>0.0004</td><td>yes</td></tr>
-<tr><td>validation ece</td><td>Dropout</td><td>-0.0167</td><td>[-0.0214, -0.0120]</td><td>0.0006</td><td>yes</td></tr>
-<tr><td>parameter l2 norm</td><td>Weight decay</td><td>-41.2631</td><td>[-41.4045, -41.1217]</td><td>0.0000</td><td>yes</td></tr>
-<tr><td>parameter l2 norm</td><td>Label smoothing</td><td>-9.8483</td><td>[-10.0575, -9.6391]</td><td>0.0000</td><td>yes</td></tr>
-<tr><td>parameter l2 norm</td><td>Dropout</td><td>+0.8642</td><td>[+0.7312, +0.9972]</td><td>0.0001</td><td>yes</td></tr>
-<tr><td>validation pooled separation</td><td>Weight decay</td><td>+0.8508</td><td>[+0.8151, +0.8866]</td><td>0.0000</td><td>yes</td></tr>
-<tr><td>validation pooled separation</td><td>Label smoothing</td><td>-0.0228</td><td>[-0.0432, -0.0024]</td><td>0.0360</td><td>yes</td></tr>
-<tr><td>validation pooled separation</td><td>Dropout</td><td>-0.1188</td><td>[-0.1526, -0.0851]</td><td>0.0012</td><td>yes</td></tr>
-<tr><td>median first learning epoch</td><td>Weight decay</td><td>-0.2000</td><td>[-0.7553, +0.3553]</td><td>0.7478</td><td>no</td></tr>
-<tr><td>median first learning epoch</td><td>Label smoothing</td><td>-0.6000</td><td>[-1.2801, +0.0801]</td><td>0.2115</td><td>no</td></tr>
-<tr><td>median first learning epoch</td><td>Dropout</td><td>+0.2000</td><td>[-0.3553, +0.7553]</td><td>0.7478</td><td>no</td></tr>
-<tr><td>mean forgetting count</td><td>Weight decay</td><td>+0.7924</td><td>[+0.7007, +0.8841]</td><td>0.0001</td><td>yes</td></tr>
-<tr><td>mean forgetting count</td><td>Label smoothing</td><td>-0.1398</td><td>[-0.2235, -0.0562]</td><td>0.0097</td><td>yes</td></tr>
-<tr><td>mean forgetting count</td><td>Dropout</td><td>-0.1235</td><td>[-0.1761, -0.0710]</td><td>0.0057</td><td>yes</td></tr>
-<tr><td>forgetting margin spearman</td><td>Weight decay</td><td>+0.0022</td><td>[-0.0156, +0.0201]</td><td>0.7457</td><td>no</td></tr>
-<tr><td>forgetting margin spearman</td><td>Label smoothing</td><td>+0.0685</td><td>[+0.0502, +0.0869]</td><td>0.0015</td><td>yes</td></tr>
-<tr><td>forgetting margin spearman</td><td>Dropout</td><td>+0.0372</td><td>[+0.0213, +0.0531]</td><td>0.0058</td><td>yes</td></tr>
-<tr><td>forgetting centroid distance spearman</td><td>Weight decay</td><td>+0.0603</td><td>[+0.0241, +0.0964]</td><td>0.0098</td><td>yes</td></tr>
-<tr><td>forgetting centroid distance spearman</td><td>Label smoothing</td><td>+0.1854</td><td>[+0.1638, +0.2071]</td><td>0.0001</td><td>yes</td></tr>
-<tr><td>forgetting centroid distance spearman</td><td>Dropout</td><td>-0.0276</td><td>[-0.0390, -0.0162]</td><td>0.0051</td><td>yes</td></tr></tbody></table></div>
-    </div></section>
-
-    <section id="hypotheses"><div class="shell">
-      <div class="section-head"><span class="section-no">03 / BEFORE RESULTS</span><h2>Five claims that can fail.</h2></div>
-      <div class="cards">
-        <article class="card"><b>H1</b><h3>Weight decay</h3><p>Lower parameter norm and higher between/within representation scatter.</p></article>
-        <article class="card"><b>H2</b><h3>Label smoothing</h3><p>Lower ECE and NLL even if accuracy changes little.</p></article>
-        <article class="card"><b>H3</b><h3>Dropout</h3><p>Later first learning and possibly more forgetting events.</p></article>
-        <article class="card"><b>H4</b><h3>Hierarchy</h3><p>Animal-versus-vehicle labels become linearly accessible before ten fine classes.</p></article>
-        <article class="card"><b>H5</b><h3>Hard examples</h3><p>Frequently forgotten examples have lower margins and larger centroid distances.</p></article>
-      </div>
-    </div></section>
-
-    <section id="limits"><div class="shell">
-      <div class="section-head"><span class="section-no">04 / DISCIPLINE</span><h2>What the measurements do not prove.</h2></div>
-      <div class="two">
-        <div><h3>No cognition claim</h3><p>First-learning and forgetting are operational transitions in predictions. Linear probe accuracy means information is linearly accessible. Neither establishes consciousness, human concepts, or human memory.</p></div>
-        <div><h3>No test-set tuning</h3><p>The 45,000/5,000 split and hypotheses were committed before the v2 test loader was used. The official test set is created only after epoch 30, once per completed run.</p></div>
-        <div><h3>Five seeds are exploratory</h3><p>Examples are not independent treatment replicates. Associations are computed within each run, then compared across paired seeds. A later confirmatory pass needs at least ten pairs.</p></div>
-        <div><h3>GroupNorm is separate</h3><p>BatchNorm versus GroupNorm belongs in a normalization-by-batch-size factorial, not in this regularization comparison.</p></div>
-      </div>
-      <div class="downloads">
-        <a href='data/learning_epoch_log.csv'>Epoch log</a><a href='data/learning_run_summary.csv'>Run summary</a><a href='data/learning_paired_comparisons.csv'>Paired comparisons</a><a href='data/learning_per_class_learning.csv'>Per-class learning</a><a href='data/learning_most_forgotten.csv'>Most-forgotten table</a><a href='data/learning_probe_convergence_audit.md'>Probe convergence audit</a>
-      </div>
-    </div></section>
+    <div class="fineprint">
+      Built from local static artifacts. The specialized pages stay available,
+      but the landing experience is now unified and easier to read.
+    </div>
   </main>
-  <footer><div class="shell">Generated 2026-07-31 17:39 UTC from real local run artifacts / mode: complete<br>Static HTML, PNG, GIF, CSV, and an executed notebook. No private credential or checkpoint is published.</div></footer>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const panels = Array.from(document.querySelectorAll('.panel'));
+    function activate(name) {
+      tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.tab === name));
+      panels.forEach(panel => panel.classList.toggle('active', panel.dataset.panel === name));
+      const active = document.querySelector(`.panel[data-panel="${name}"]`);
+      if (active) active.scrollIntoView({behavior: 'smooth', block: 'start'});
+      history.replaceState(null, '', `#${name}`);
+    }
+    tabs.forEach(tab => tab.addEventListener('click', () => activate(tab.dataset.tab)));
+    const initial = (location.hash || '#overview').slice(1);
+    if (panels.some(p => p.dataset.panel === initial)) activate(initial);
+  </script>
 </body>
 </html>
