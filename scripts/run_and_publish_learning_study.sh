@@ -30,16 +30,16 @@ mkdir -p "$RESULTS"
 
 MPLCONFIGDIR="$ROOT/.mplconfig" "$PYTHON" scripts/build_site.py \
   --results-dir results/full \
-  --site-dir portfolio/lab
+  --site-dir report
 
 MPLCONFIGDIR="$ROOT/.mplconfig" "$PYTHON" scripts/build_learning_site.py \
   --results-dir results/learning_dynamics_v1 \
-  --site-dir portfolio/lab \
+  --site-dir report \
   --data-dir data
 
 MPLCONFIGDIR="$ROOT/.mplconfig" "$PYTHON" -m nbconvert \
   --to html \
-  --output-dir portfolio/lab/notebooks \
+  --output-dir report/notebooks \
   --output one_step_math \
   notebooks/04_one_step_math.ipynb
 

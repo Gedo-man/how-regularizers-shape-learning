@@ -16,8 +16,8 @@ from torchvision.transforms import CenterCrop, Compose, Resize
 
 
 ROOT = Path(__file__).resolve().parents[1]
-IMAGE_DIR = ROOT / "portfolio" / "lab" / "assets" / "resnet50-images"
-OUTPUT_DIR = ROOT / "portfolio" / "lab" / "data" / "resnet50-activations"
+IMAGE_DIR = ROOT / "report" / "assets" / "resnet50-images"
+OUTPUT_DIR = ROOT / "report" / "data" / "resnet50-activations"
 
 IMAGES = [
     {

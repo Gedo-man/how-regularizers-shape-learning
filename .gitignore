@@ -4,15 +4,15 @@ data_cache/
 datasets/
 *.tar.gz
 
-# The portfolio lab pages ship its own small data files
-portfolio/lab/data/*
-!portfolio/lab/data/*.csv
-!portfolio/lab/data/*.md
-!portfolio/lab/data/*.json
-!portfolio/lab/data/resnet50-activations/
-portfolio/lab/data/resnet50-activations/*
-!portfolio/lab/data/resnet50-activations/*.bin
-!portfolio/lab/data/resnet50-activations/manifest.json
+# The published report ships its own small data files
+report/data/*
+!report/data/*.csv
+!report/data/*.md
+!report/data/*.json
+!report/data/resnet50-activations/
+report/data/resnet50-activations/*
+!report/data/resnet50-activations/*.bin
+!report/data/resnet50-activations/manifest.json
 
 # Results: keep only the final summary tables
 /results/*
