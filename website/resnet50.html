@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inside a pretrained ResNet-50 · How Regularizers Shape Learning</title>
+  <meta name="description" content="What each layer of a pretrained ResNet-50 computes for five photos.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%2314579c' d='M0 5h2v3H0zM3 3h2v5H3zM6 0h2v8H6z'/></svg>">
+  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+  <link rel="stylesheet" href="style.css">
+  <style>.look { display: grid; gap: 1.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); align-items: start; } .look img { width: 14rem; } .look .note { margin: .4rem 0 0; } .maps { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); font: .86rem/1.4 var(--sans); color: var(--soft); min-height: 22rem; align-content: start; } .maps canvas { width: 100%; image-rendering: pixelated; display: block; }</style>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+  <header class="top"><nav aria-label="Pages">
+    <a class="brand" href="index.html">How Regularizers Shape Learning</a>
+    <a href="index.html">Study</a>
+    <a href="resnet50.html" aria-current="page">Appendix: ResNet-50</a>
+    <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning">Code</a>
+    <button class="theme" type="button">Dark</button>
+  </nav></header>
+  <div class="page">
+    <aside class="toc" aria-label="On this page"><ol>
+      <li><a href="#explore">Explore the layers</a></li>
+      <li><a href="#reading">How to read it</a></li>
+      <li><a href="#source">Where the numbers come from</a></li>
+    </ol></aside>
+    <main id="main">
+<div class="title"><h1>Inside a pretrained ResNet-50</h1>
+<p class="lead">Pick a photo and a layer to see what the network computes there. This is a separate, much larger network. It is not part of the study.</p></div>
+<section>
+<h2 id="explore">Explore the layers</h2>
+<figure>
+<div class="controls"><label>Photo <select id="photo"></select></label></div>
+<div class="look"><div><img id="crop" width="224" height="224" alt=""><p class="note" id="credit"></p></div>
+<div><table><caption>The five most likely of 1,000 classes</caption><tbody id="top5"></tbody></table></div></div>
+<div class="controls" style="margin-top:1.4rem"><button class="button" type="button" id="prev">Previous</button><label>Layer <select id="layer"></select></label><button class="button" type="button" id="next">Next</button></div>
+<input id="slide" type="range" min="0" aria-label="Layer" style="width:100%">
+<p id="about" aria-live="polite"></p>
+<div class="maps" id="maps"></div>
+<figcaption><b>Figure A1.</b> Up to eight evenly spaced channels of the chosen layer. Bright is high and dark is low, scaled separately for each layer, so brightness cannot be compared between layers.</figcaption>
+</figure>
+</section>
+<section>
+<h2 id="reading">How to read it</h2>
+<ul>
+<li>Early layers keep the shape of the photo. Later ones have fewer pixels and more channels: from 64 channels of 112 × 112 to 2,048 of 7 × 7.</li>
+<li>A bright area means a large number at that place. It does not prove that the channel "looks for" the thing you see there.</li>
+<li>The sunflower photo is labelled "daisy". ImageNet's 1,000 classes include daisy but not sunflower, so the network could not give the right name.</li>
+</ul>
+</section>
+<section>
+<h2 id="source">Where the numbers come from</h2>
+<p>The network is torchvision's ResNet-50 with the <code>IMAGENET1K_V2</code> weights, 25,557,032 parameters. Each photo is resized to 232 pixels, cropped to 224 and run through once. The page shows saved outputs and does not run the network. They are stored with 256 levels per layer to keep the files small.</p>
+<p class="source">Code: <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/main/scripts/export_resnet50_activations.py">export_resnet50_activations.py</a></p>
+</section>
+    </main>
+  </div>
+  <footer><p>Code under the <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/main/LICENSE">MIT licence</a>. Images of small objects are from <a href="https://www.cs.toronto.edu/~kriz/cifar.html">CIFAR-10</a> (Krizhevsky, 2009).</p></footer>
+  <script type="module" src="resnet50.js"></script>
+</body>
+</html>

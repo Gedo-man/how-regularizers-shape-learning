@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Regularizers Shape Learning</title>
+  <meta name="description" content="A small CNN trained on CIFAR-10 with weight decay, label smoothing, dropout or none of them, five seeds each.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%2314579c' d='M0 5h2v3H0zM3 3h2v5H3zM6 0h2v8H6z'/></svg>">
+  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+  <link rel="stylesheet" href="style.css">
+  <style>.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: .8rem; font: .88rem/1.4 var(--sans); } .grid img { width: 100%; image-rendering: pixelated; }</style>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+  <header class="top"><nav aria-label="Pages">
+    <a class="brand" href="index.html">How Regularizers Shape Learning</a>
+    <a href="index.html" aria-current="page">Study</a>
+    <a href="resnet50.html">Appendix: ResNet-50</a>
+    <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning">Code</a>
+    <button class="theme" type="button">Dark</button>
+  </nav></header>
+  <div class="page">
+    <aside class="toc" aria-label="On this page"><ol>
+      <li><a href="#summary">Summary</a></li>
+      <li><a href="#question">Question</a></li>
+      <li><a href="#setup">Setup</a></li>
+      <li><a href="#measures">Measures</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#hypotheses">Hypotheses</a></li>
+      <li><a href="#first">The first study</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li><a href="#reproduce">Reproduce it</a></li>
+    </ol></aside>
+    <main id="main">
+<div class="title">
+<h1>How Regularizers Shape Learning</h1>
+<p class="lead">The same small network is trained on CIFAR-10 with weight decay, label smoothing, dropout, or none of them. This page compares what each one changes while the network learns, not only where it ends up.</p>
+<p class="byline">Akhil Mavallapalli, 2026</p>
+<p class="links"><a class="button main" href="#results">Results</a><a class="button" href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning">Code</a><a class="button" href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/tree/main/results/learning_dynamics_v1">Data</a><a class="button" href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/51e36a2/experiments/regularization/analysis_plan.md">Analysis plan</a></p>
+</div>
+<section>
+<h2 id="summary">Summary</h2>
+<ul>
+<li><b>Weight decay</b> gave the best test accuracy, 90.65% against 89.28% for the baseline. It also made training examples flip from right to wrong more often, 2.07 times on average against 1.27.</li>
+<li><b>Label smoothing</b> made calibration worse, the opposite of what was predicted. The network became too unsure of itself.</li>
+<li><b>Dropout</b> lowered accuracy to 87.79% in this 30-epoch recipe, but its confidence matched its accuracy better than the baseline's.</li>
+</ul>
+<p>Every setting was trained five times. That is enough to explore, not to confirm: see <a href="#limits">Limits</a>.</p>
+<div class="table"><table>
+<caption><b>Table 1.</b> Means over five seeds after 30 epochs. ECE, NLL and forgetting are explained under <a href="#measures">Measures</a>. Lower is better for both ECE and NLL.</caption>
+<thead><tr><th>Setting</th><th class="num">Test accuracy</th><th class="num">Validation ECE</th><th class="num">Validation NLL</th><th class="num">Forgetting per image</th><th class="num">Never learned</th></tr></thead>
+<tbody><tr><td>Baseline</td><td class="num">89.28%</td><td class="num">0.043</td><td class="num">0.342</td><td class="num">1.27</td><td class="num">0.42%</td></tr><tr><td>Weight decay</td><td class="num">90.65%</td><td class="num">0.024</td><td class="num">0.274</td><td class="num">2.07</td><td class="num">0.26%</td></tr><tr><td>Label smoothing</td><td class="num">89.78%</td><td class="num">0.071</td><td class="num">0.351</td><td class="num">1.13</td><td class="num">0.61%</td></tr><tr><td>Dropout</td><td class="num">87.79%</td><td class="num">0.026</td><td class="num">0.359</td><td class="num">1.15</td><td class="num">2.05%</td></tr></tbody></table></div>
+</section>
+<section>
+<h2 id="question">Question</h2>
+<p>A regularizer is a change to training that is meant to stop a network from fitting its training images too closely. Papers usually compare regularizers by final accuracy. Two networks with similar accuracy can still differ in how sure they are of their answers, which images they keep getting wrong, and how they arrange the classes internally.</p>
+<p>This study asks: with everything else fixed, <b>how does each regularizer change the way a small network learns?</b></p>
+</section>
+<section>
+<h2 id="setup">Setup</h2>
+<p>All settings share one network, a small ResNet with 1,227,594 parameters.</p>
+<figure>
+<ol class="flow"><li><b>Image</b>3 × 32 × 32</li><li><b>First convolution</b>64 × 32 × 32</li><li><b>Stage 1</b>64 × 32 × 32</li><li><b>Stage 2</b>128 × 16 × 16</li><li><b>Stage 3</b>256 × 8 × 8</li><li><b>Average</b>256 numbers</li><li><b>Classifier</b>10 scores</li></ol>
+<figcaption><b>Figure 1.</b> The network, with the size of the output at each step (channels × height × width). Each stage is one residual block: two 3 × 3 convolutions plus a shortcut. Code: <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/51e36a2/src/model.py#L27-L91">model.py</a></figcaption>
+</figure>
+<div class="table"><table>
+<caption><b>Table 2.</b> What stays the same in every run.</caption>
+<tbody>
+<tr><td>Data</td><td>CIFAR-10. The 50,000 training images are split once into 45,000 for training and 5,000 for validation, with equal numbers per class.</td></tr>
+<tr><td>Test set</td><td>10,000 images, used once per run, after the last epoch.</td></tr>
+<tr><td>Augmentation</td><td>Random crop with 4 pixels of padding, and random horizontal flip.</td></tr>
+<tr><td>Optimizer</td><td>SGD, momentum 0.9, batch size 128. The learning rate starts at 0.1 and follows a cosine down over 30 epochs.</td></tr>
+<tr><td>Seeds</td><td>0 to 4. Each treated run is compared with the baseline run that has the same seed.</td></tr>
+</tbody></table></div>
+<h3>The one thing that changes</h3>
+<p><b>Weight decay</b> pulls every weight a little towards zero at each step. With learning rate <math><mrow><mi>η</mi></mrow></math>, and leaving momentum out:</p>
+<div class="eq"><math display="block"><mrow><mi>w</mi><mo>←</mo><mi>w</mi><mo>−</mo><mi>η</mi><mo stretchy="false">(</mo><mo>∇</mo><mi>L</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>+</mo><mi>λ</mi><mi>w</mi><mo stretchy="false">)</mo><mo>,</mo><mspace width="1.6em"/><mi>λ</mi><mo>=</mo><mn>0.0005</mn></mrow></math></div>
+<p><b>Label smoothing</b> changes the target. Instead of asking for 100% on the right class, it moves a share <math><mrow><mi>ε</mi></mrow></math> of the target evenly over all <math><mrow><mi>K</mi><mo>=</mo><mn>10</mn></mrow></math> classes:</p>
+<div class="eq"><math display="block"><mrow><msub><mi>q</mi><mi>k</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo stretchy="false">)</mo><mspace width=".2em"/><msub><mi>y</mi><mi>k</mi></msub><mo>+</mo><mfrac><mrow><mi>ε</mi></mrow><mrow><mi>K</mi></mrow></mfrac><mo>,</mo><mspace width="1.6em"/><mi>ε</mi><mo>=</mo><mn>0.1</mn></mrow></math></div>
+<p>The right class then has a target of 0.91 and every other class 0.01.</p>
+<p><b>Dropout</b> switches off whole feature maps at random during training, here with probability 0.2 inside each residual block, and scales up the rest to make up for it. It is off during evaluation.</p>
+<p class="source">Settings: <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/tree/51e36a2/configs">configs/</a>. Training loop: <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/51e36a2/src/train_dynamics.py">train_dynamics.py</a></p>
+</section>
+<section>
+<h2 id="measures">Measures</h2>
+<dl>
+<dt>Calibration error (ECE)</dt>
+<dd>If a network says "80% sure" for many images, about 80% of those answers should be right. ECE sorts the <math><mrow><mi>n</mi></mrow></math> predictions into 15 bins by confidence and averages the gap between accuracy and confidence in each bin <math><mrow><msub><mi>B</mi><mi>m</mi></msub></mrow></math>:
+<div class="eq"><math display="block"><mrow><mtext>ECE</mtext><mo>=</mo><munderover><mo largeop="true" movablelimits="false">∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mrow><mn>15</mn></mrow></munderover><mfrac><mrow><mo stretchy="false">|</mo><msub><mi>B</mi><mi>m</mi></msub><mo stretchy="false">|</mo></mrow><mrow><mi>n</mi></mrow></mfrac><mspace width=".2em"/><mo stretchy="false">|</mo><mtext>acc</mtext><mo stretchy="false">(</mo><msub><mi>B</mi><mi>m</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mtext>conf</mtext><mo stretchy="false">(</mo><msub><mi>B</mi><mi>m</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math></div></dd>
+<dt>Negative log-likelihood (NLL)</dt>
+<dd>The average of <math><mrow><mo>−</mo><mi>log</mi><msub><mi>p</mi><mi>y</mi></msub></mrow></math>, where <math><mrow><msub><mi>p</mi><mi>y</mi></msub></mrow></math> is the probability given to the right class. It punishes confident mistakes hard.</dd>
+<dt>Forgetting</dt>
+<dd>After every epoch, each training image is checked without augmentation. A forgetting event is an image that was right after one epoch and wrong after the next. "Never learned" means wrong after all 30 epochs.</dd>
+<dt>Class separation</dt>
+<dd>How far apart the class centres are compared with how spread out each class is, in the network's last 256 numbers. With class centres <math><mrow><msub><mi>μ</mi><mi>c</mi></msub></mrow></math>, overall mean <math><mrow><mi>μ</mi></mrow></math> and features <math><mrow><msub><mi>h</mi><mi>i</mi></msub></mrow></math>:
+<div class="eq"><math display="block"><mrow><mfrac><mrow><munder><mo largeop="true" movablelimits="false">∑</mo><mi>c</mi></munder><msub><mi>n</mi><mi>c</mi></msub><mo stretchy="false">‖</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>−</mo><mi>μ</mi><msup><mo stretchy="false">‖</mo><mn>2</mn></msup></mrow><mrow><munder><mo largeop="true" movablelimits="false">∑</mo><mi>i</mi></munder><mo stretchy="false">‖</mo><msub><mi>h</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mrow><msub><mi>y</mi><mi>i</mi></msub></mrow></msub><msup><mo stretchy="false">‖</mo><mn>2</mn></msup></mrow></mfrac></mrow></math></div></dd>
+<dt>Margin</dt>
+<dd>The score of the right class minus the best other score, <math><mrow><msub><mi>z</mi><mi>y</mi></msub><mo>−</mo><munder><mi>max</mi><mrow><mi>k</mi><mo>≠</mo><mi>y</mi></mrow></munder><msub><mi>z</mi><mi>k</mi></msub></mrow></math>. It is negative when the answer is wrong.</dd>
+</dl>
+<p>Differences are taken between runs with the same seed. The bars are 95% Student-t intervals over the five differences. P-values use a paired t-test with Holm's correction within each measure.</p>
+<p class="source">Code: <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/51e36a2/src/analysis/calibration.py">calibration.py</a>, <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/51e36a2/src/analysis/learning_dynamics.py">learning_dynamics.py</a>, <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/51e36a2/src/analysis/representation_geometry.py">representation_geometry.py</a>, <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/51e36a2/scripts/analyze_learning_study.py">analyze_learning_study.py</a></p>
+</section>
+<section>
+<h2 id="results">Results</h2>
+<h3>Accuracy</h3>
+<figure><div id="accuracy" data-label="Test accuracy of the four settings"></div>
+<figcaption><b>Figure 2.</b> Test accuracy after 30 epochs. Small dots are the five runs, the large dot is their mean, the bar is the 95% interval of the mean. The axis does not start at zero.</figcaption></figure>
+<p>Against the baseline with the same seed, weight decay gained +1.37 [+1.15, +1.60] percentage points (95% interval in brackets), label smoothing +0.50 [+0.09, +0.91], and dropout −1.48 [−1.90, −1.07].</p>
+<h3>During training</h3>
+<figure><div class="controls"><label>Show <select id="curve-pick"></select></label></div><div id="curves" data-label="Training curves for the four settings"></div>
+<figcaption><b>Figure 3.</b> One line per setting, averaged over five seeds. The band runs from the lowest to the highest seed.</figcaption></figure>
+<h3>All differences from the baseline</h3>
+<figure><div class="controls"><label>Measure <select id="effect-pick"></select></label></div><div id="effects" data-label="Paired differences from the baseline"></div>
+<figcaption><b>Figure 4.</b> Difference from the baseline run with the same seed. A bar that does not touch the zero line means the difference is clearer than the noise between seeds.</figcaption></figure>
+<h3>Why label smoothing hurt calibration</h3>
+<p>The plan predicted that label smoothing would lower ECE. It raised it from 0.043 to 0.071. Its answers were right 89.8% of the time, but its average confidence was only 82.8%. The baseline had the opposite problem: 93.8% confidence for 89.5% accuracy.</p>
+<figure><div id="reliability" data-label="Accuracy minus confidence by confidence bin"></div>
+<figcaption><b>Figure 5.</b> Accuracy minus confidence on validation images, by confidence bin, with the five seeds pooled. Zero is perfect. Above zero the network is more often right than it claims. Bins with fewer than 100 predictions are left out.</figcaption></figure>
+<p>The loss itself gives a reason. Suppose the network gives probability <math><mrow><mi>p</mi></mrow></math> to the right class and shares the rest evenly. With normal labels the loss keeps falling as <math><mrow><mi>p</mi></mrow></math> goes to 100%. With smoothing, the lowest loss is at <math><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo>+</mo><mi>ε</mi><mo>/</mo><mi>K</mi></mrow></math>, so being surer than that is punished, even when the answer is right.</p>
+<figure><div class="controls"><label>Smoothing ε <input id="eps" type="range" min="0" max="0.3" step="0.01" value="0.1"> <output id="eps-out"></output></label></div><div id="smooth" data-label="Loss against probability of the right class"></div>
+<figcaption><b>Figure 6.</b> Loss for one image as the probability of the right class grows. This is calculated from the formula, not measured. <span id="eps-note"></span></figcaption></figure>
+<p>On this easy-to-check case the limit is 91% confidence. Most validation images are easy enough to deserve more, so the network ends up underconfident. Smoothing could still help a network that is more overconfident to begin with.</p>
+<h3>Forgetting</h3>
+<div class="cols">
+<figure><div id="forgetting" data-label="Forgetting events per image"></div><figcaption><b>Figure 7a.</b> Forgetting events per training image over 30 epochs.</figcaption></figure>
+<figure><div id="never" data-label="Share of images never learned"></div><figcaption><b>Figure 7b.</b> Share of training images that were wrong after every epoch.</figcaption></figure>
+</div>
+<p>Weight decay had the most forgetting and the best accuracy, so more forgetting did not mean a worse network here. Dropout had less forgetting than the baseline, but it also left 2.1% of images never learned, against 0.4%. An image that is never learned cannot be forgotten, which may explain part of the drop.</p>
+<figure><div class="grid"><div><img src="images/forgotten-22775.png" width="128" height="128" alt="dog" loading="lazy"><span>dog, 11×</span></div><div><img src="images/forgotten-44361.png" width="128" height="128" alt="dog" loading="lazy"><span>dog, 10×</span></div><div><img src="images/forgotten-26823.png" width="128" height="128" alt="deer" loading="lazy"><span>deer, 10×</span></div><div><img src="images/forgotten-22246.png" width="128" height="128" alt="deer" loading="lazy"><span>deer, 10×</span></div><div><img src="images/forgotten-24344.png" width="128" height="128" alt="dog" loading="lazy"><span>dog, 9×</span></div><div><img src="images/forgotten-37924.png" width="128" height="128" alt="cat" loading="lazy"><span>cat, 9×</span></div><div><img src="images/forgotten-14709.png" width="128" height="128" alt="cat" loading="lazy"><span>cat, 9×</span></div><div><img src="images/forgotten-34726.png" width="128" height="128" alt="truck" loading="lazy"><span>truck, 9×</span></div><div><img src="images/forgotten-14986.png" width="128" height="128" alt="cat" loading="lazy"><span>cat, 9×</span></div><div><img src="images/forgotten-13596.png" width="128" height="128" alt="frog" loading="lazy"><span>frog, 9×</span></div><div><img src="images/forgotten-29489.png" width="128" height="128" alt="deer" loading="lazy"><span>deer, 9×</span></div><div><img src="images/forgotten-28731.png" width="128" height="128" alt="cat" loading="lazy"><span>cat, 9×</span></div></div>
+<figcaption><b>Figure 8.</b> The training images forgotten most often by the baseline with seed 0, with the number of times each was forgotten.</figcaption></figure>
+<h3>What can be read from inside the network</h3>
+<p>A linear probe is a simple classifier trained on the network's internal numbers. If it does well, the information is easy to read at that point. One probe separates animals from vehicles, the other all ten classes.</p>
+<figure><div class="controls"><label>Setting <select id="probe-pick"></select></label></div><div id="probes" data-label="Linear probe accuracy by epoch"></div>
+<figcaption><b>Figure 9.</b> Probe accuracy on validation images, using the last 256 numbers. Seed 0 only, so there is no measure of noise. Epoch 0 is before any training.</figcaption></figure>
+<p>The animal/vehicle probe is higher at every point, but it already reaches 88% before training. It is also an easier task: always answering "animal" gives 60%. So the figure does not show that the network learns the broad groups first.</p>
+<h3>Damaged images</h3>
+<figure><div class="controls"><label>Test images <select id="damage-pick"></select></label></div><div id="damage" data-label="Accuracy on damaged test images"></div>
+<figcaption><b>Figure 10.</b> Accuracy on the test images after one fixed kind of damage. Dots, mean and bar as in Figure 2.</figcaption></figure>
+<p>The order changes. Weight decay is best on clean images and worst on noisy ones (22.0%), where dropout does best (33.2%). All four are poor on noise and blur. The plan listed this as a supporting measure and no paired tests were run on it.</p>
+</section>
+<section>
+<h2 id="hypotheses">Hypotheses</h2>
+<p>These were written down before any run of this study, but after the results of a <a href="#first">smaller first study</a> were known.</p>
+<div class="table"><table>
+<caption><b>Table 3.</b> What was predicted and what happened. Numbers are differences from the baseline with 95% intervals; p is Holm-adjusted.</caption>
+<thead><tr><th>Prediction</th><th>Outcome</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>Weight decay makes the weights smaller and separates the classes more</td><td class="yes">Held</td><td>Weight norm −41.3 [−41.4, −41.1], separation +0.85 [+0.82, +0.89], both p &lt; 0.001</td></tr>
+<tr><td>Label smoothing lowers ECE and NLL</td><td class="no">Wrong</td><td>Both rose: ECE +0.028 [+0.022, +0.034], p &lt; 0.001; NLL +0.009 [+0.002, +0.016], p 0.041</td></tr>
+<tr><td>Dropout delays first learning and may add forgetting</td><td class="no">Not supported</td><td>No clear delay: +0.2 [−0.4, +0.8] epochs, p 0.748. Forgetting fell: −0.12 [−0.18, −0.07], p 0.006</td></tr>
+<tr><td>Animal/vehicle can be read earlier than the ten classes</td><td>Not settled</td><td>One seed, and the gap is there before training (Figure 9)</td></tr>
+<tr><td>Often-forgotten images have smaller margins and lie further from their class centre</td><td>Partly</td><td>Clear for margin: rank correlation −0.67 to −0.60. Weak for distance: 0.08 to 0.30</td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2 id="first">The first study</h2>
+<p>An earlier study used three seeds, all 50,000 training images and a fifth setting: GroupNorm in place of BatchNorm. It logged test accuracy after every epoch, so its test set was not held back. Its numbers are kept apart from the results above for that reason.</p>
+<div class="table"><table><caption><b>Table 4.</b> First study, three seeds, 30 epochs. Differences are in percentage points with 95% intervals.</caption>
+<thead><tr><th>Setting</th><th class="num">Test accuracy</th><th class="num">Difference from baseline</th><th class="num">Holm p</th></tr></thead><tbody><tr><td>Baseline</td><td class="num">90.04%</td><td class="num">–</td><td class="num">–</td></tr><tr><td>Weight decay</td><td class="num">91.18%</td><td class="num">+1.14 [+0.94, +1.34]</td><td class="num">0.007</td></tr><tr><td>Label smoothing</td><td class="num">90.44%</td><td class="num">+0.40 [+0.10, +0.70]</td><td class="num">0.057</td></tr><tr><td>Dropout</td><td class="num">88.60%</td><td class="num">−1.44 [−2.51, −0.37]</td><td class="num">0.057</td></tr><tr><td>GroupNorm</td><td class="num">85.12%</td><td class="num">−4.92 [−6.84, −2.99]</td><td class="num">0.025</td></tr></tbody></table></div>
+</section>
+<section>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Five seeds are few. The plan itself asks for at least ten before calling a result confirmed.</li>
+<li>One network, one dataset, 30 epochs. Other sizes or longer training may change the order.</li>
+<li>Each regularizer was tried at one strength, and none was tuned. A different dropout rate or smoothing value could do better.</li>
+<li>The probes and Figure 9 use seed 0 only.</li>
+<li>33 of the 240 probe fits first stopped before converging. They were refitted with more steps, which changed accuracy by at most 0.16 points: <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/51e36a2/experiments/regularization/probe_convergence_audit.md">audit note</a>.</li>
+<li>The plan promised a nearest-neighbour measure. The code exists, but no result was saved.</li>
+</ul>
+</section>
+<section>
+<h2 id="reproduce">Reproduce it</h2>
+<pre><code>git clone https://github.com/ak-kalashnikov/how-regularizers-shape-learning
+cd how-regularizers-shape-learning
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest -q
+
+# all 20 runs, then the statistics and probes
+bash scripts/run_full_study.sh</code></pre>
+<p>The saved runs took about nine minutes each, about three hours in total, on the machine they were trained on. CIFAR-10 is downloaded on first use.</p>
+<div class="table"><table><caption><b>Table 5.</b> The files behind this page. The charts read them directly.</caption><tbody>
+<tr><td><a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/main/results/learning_dynamics_v1/run_summary.csv">run_summary.csv</a></td><td>One row per run: every final number</td></tr>
+<tr><td><a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/main/results/learning_dynamics_v1/epoch_log.csv">epoch_log.csv</a></td><td>One row per run and epoch</td></tr>
+<tr><td><a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/main/results/learning_dynamics_v1/paired_comparisons.csv">paired_comparisons.csv</a></td><td>Differences from the baseline, intervals and p-values</td></tr>
+<tr><td><a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/main/results/learning_dynamics_v1/representation_results.csv">representation_results.csv</a></td><td>Probes and class geometry, seed 0</td></tr>
+<tr><td><a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/main/results/learning_dynamics_v1/reliability.csv">reliability.csv</a></td><td>Confidence bins for Figure 5</td></tr>
+</tbody></table></div>
+<h3>References</h3>
+<ul>
+<li>Krizhevsky (2009). <i>Learning Multiple Layers of Features from Tiny Images.</i></li>
+<li>He et al. (2016). <a href="https://arxiv.org/abs/1512.03385"><i>Deep Residual Learning for Image Recognition.</i></a></li>
+<li>Szegedy et al. (2016). <a href="https://arxiv.org/abs/1512.00567"><i>Rethinking the Inception Architecture for Computer Vision</i></a> (label smoothing).</li>
+<li>Guo et al. (2017). <a href="https://arxiv.org/abs/1706.04599"><i>On Calibration of Modern Neural Networks.</i></a></li>
+<li>Toneva et al. (2019). <a href="https://arxiv.org/abs/1812.05159"><i>An Empirical Study of Example Forgetting during Deep Neural Network Learning.</i></a></li>
+</ul>
+</section>
+    </main>
+  </div>
+  <footer><p>Code under the <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/main/LICENSE">MIT licence</a>. Images of small objects are from <a href="https://www.cs.toronto.edu/~kriz/cifar.html">CIFAR-10</a> (Krizhevsky, 2009).</p></footer>
+  <script type="module" src="study.js"></script>
+</body>
+</html>
