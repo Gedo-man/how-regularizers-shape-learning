@@ -108,13 +108,7 @@ def _append_csv(path, row):
 
 
 def _git_commit(project_root):
-    command = [
-        "git",
-        f"--git-dir={project_root / '.public-git'}",
-        f"--work-tree={project_root}",
-        "rev-parse",
-        "HEAD",
-    ]
+    command = ["git", "-C", str(project_root), "rev-parse", "HEAD"]
     try:
         return subprocess.run(
             command,

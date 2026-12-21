@@ -52,8 +52,8 @@ class ResBlock(nn.Module):
 class AblationResNet(nn.Module):
     """
     Small ResNet sized for 32x32 (CIFAR-scale) images.
-    64 -> 128 -> 256 channels, one ResBlock per stage. ~1.2M params
-    (verified via tests/test_model.py, not an estimate).
+    64 -> 128 -> 256 channels, one ResBlock per stage. 1,227,594
+    parameters with BatchNorm (checked in tests/test_model.py).
     """
     def __init__(self, num_classes=10, norm_type="batchnorm", dropout_p=0.0):
         super().__init__()

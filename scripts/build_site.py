@@ -457,12 +457,12 @@ def main() -> None:
 <body>
   <nav>
     <div class="shell">
-      <a class="brand" href="#">ML / Ablation Laboratory</a>
+      <a class="brand" href="index.html">How Regularizers Shape Learning</a>
       <a href="#experiment">Experiment</a>
       <a href="#results">Results</a>
       <a href="#dynamics">Dynamics</a>
       <a href="#method">Method</a>
-      <a href="learning.html">Learning anatomy</a>
+      <a href="learning.html">Learning study</a>
       <span class="run-tag">{epochs} EPOCHS / {seeds} SEEDS</span>
     </div>
   </nav>
@@ -470,17 +470,17 @@ def main() -> None:
   <main>
     <div class="shell hero">
       <div>
-        <p class="eyebrow">CIFAR-10 / controlled regularization study</p>
-        <h1>Do the settings help, or did one seed get lucky?</h1>
-        <p class="lede">A log-first ablation of dropout, weight decay, label smoothing, and normalization. Every visual on this page is generated from the public epoch log.</p>
+        <p class="eyebrow">CIFAR-10, first study</p>
+        <h1>Five settings, three seeds each</h1>
+        <p class="lede">One CNN trained with dropout, weight decay, label smoothing or GroupNorm, each compared with the same baseline.</p>
         <div class="actions">
-          <a class="button" href="#results">Inspect the evidence</a>
-          <a class="text-link" href="learning.html">Open the learning-dynamics study</a>
-          <a class="text-link" href="data/training_log.csv">Download the complete log</a>
+          <a class="button" href="#results">Results</a>
+          <a class="text-link" href="learning.html">Learning study</a>
+          <a class="text-link" href="data/training_log.csv">Epoch log (CSV)</a>
         </div>
       </div>
       <aside class="run-card">
-        <header>RUN REPORT / {generated}</header>
+        <header>Generated {generated}</header>
         <div class="stats">
           <div class="stat"><span>Conditions</span><strong>{log['config'].nunique()}</strong></div>
           <div class="stat"><span>Seeds each</span><strong>{seeds}</strong></div>
@@ -488,7 +488,7 @@ def main() -> None:
           <div class="stat"><span>Epoch records</span><strong>{records}</strong></div>
         </div>
         <div class="finding">
-          <b>Result in one sentence</b>
+          <b>Result</b>
           <p>{html.escape(result_sentence)}</p>
         </div>
       </aside>
@@ -496,17 +496,16 @@ def main() -> None:
 
     <div class="warning">
       <div class="shell">
-        <strong>Read this first.</strong>
-        <div>Three seeds are enough to demonstrate variance-aware analysis, but five or more would support tighter uncertainty estimates.</div>
-        <span>Scope is part of the result.</span>
+        <strong>Limits</strong>
+        <div>Only three seeds per setting, so the uncertainty is large. Test accuracy was measured after every epoch, so the test set was not held back until the end.</div>
       </div>
     </div>
 
     <section id="experiment">
       <div class="shell">
         <div class="section-head">
-          <span class="section-no">01 / DESIGN</span>
-          <h2>One controlled change per condition.</h2>
+          <span class="section-no">01</span>
+          <h2>Settings</h2>
         </div>
         <div class="conditions">{condition_cards(log)}</div>
       </div>
@@ -515,8 +514,8 @@ def main() -> None:
     <section id="results">
       <div class="shell">
         <div class="section-head">
-          <span class="section-no">02 / RESULT</span>
-          <h2>Point estimates are not enough.</h2>
+          <span class="section-no">02</span>
+          <h2>Results</h2>
         </div>
         <figure class="visual">
           <img src="assets/accuracy_summary.png" alt="Mean final test accuracy with 95 percent confidence intervals">
@@ -541,8 +540,8 @@ def main() -> None:
     <section id="dynamics">
       <div class="shell">
         <div class="section-head">
-          <span class="section-no">03 / DYNAMICS</span>
-          <h2>Watch the actual learning curves.</h2>
+          <span class="section-no">03</span>
+          <h2>Learning curves</h2>
         </div>
         <div class="visual-grid">
           <figure class="visual">
@@ -551,7 +550,7 @@ def main() -> None:
           </figure>
           <figure class="visual">
             <img src="assets/training.gif" alt="Animated test accuracy trajectories">
-            <figcaption>The animation reveals one logged epoch at a time. It is generated from the same CSV, not simulated data.</figcaption>
+            <figcaption>The same curves, one epoch at a time.</figcaption>
           </figure>
         </div>
       </div>
@@ -560,13 +559,13 @@ def main() -> None:
     <section id="method">
       <div class="shell">
         <div class="section-head">
-          <span class="section-no">04 / METHOD</span>
-          <h2>What makes the comparison defensible.</h2>
+          <span class="section-no">04</span>
+          <h2>Method</h2>
         </div>
         <div class="method-grid">
-          <article class="method-card"><h3>Controlled configs</h3><p>The architecture, optimizer, augmentation, epoch count, and seeds are fixed. Each treatment changes exactly one regularization or normalization choice.</p></article>
-          <article class="method-card"><h3>Clean evaluation</h3><p>Train accuracy is recomputed in evaluation mode without augmentation or dropout. The generalization gap is therefore train accuracy minus test accuracy under clean transforms.</p></article>
-          <article class="method-card"><h3>Seed-aware inference</h3><p>Means use Student-t confidence intervals. Treatment effects use matched-seed differences and paired t-tests; Holm correction controls the family of four comparisons.</p></article>
+          <article class="method-card"><h3>One change at a time</h3><p>The architecture, optimizer, augmentation, epoch count, and seeds are fixed. Each treatment changes exactly one regularization or normalization choice.</p></article>
+          <article class="method-card"><h3>Train accuracy</h3><p>Train accuracy is recomputed in evaluation mode without augmentation or dropout. The generalization gap is therefore train accuracy minus test accuracy under clean transforms.</p></article>
+          <article class="method-card"><h3>Statistics</h3><p>Means use Student-t confidence intervals. Treatment effects use matched-seed differences and paired t-tests; Holm correction controls the family of four comparisons.</p></article>
         </div>
         <div class="downloads">
           <a href="data/training_log.csv">training_log.csv</a>
@@ -578,29 +577,12 @@ def main() -> None:
     </section>
   </main>
 
-  <footer><div class="shell">Generated from {html.escape(str(log_path))} / {generated}<br>No server, database, notebook runtime, or JavaScript framework is required.</div></footer>
+  <footer><div class="shell">Generated from {html.escape(str(log_path))} / {generated}</div></footer>
 </body>
 </html>
 """
     (site_dir / args.page_name).write_text(page, encoding="utf-8")
     (site_dir / ".nojekyll").write_text("", encoding="utf-8")
-    (site_dir / "README.md").write_text(
-        """---
-title: How Regularizers Shape Learning
-emoji: \U0001F4D0
-colorFrom: yellow
-colorTo: green
-sdk: static
-app_file: index.html
-pinned: false
----
-
-# How Regularizers Shape Learning
-
-Static report generated from the public epoch-by-epoch CIFAR-10 training log.
-""",
-        encoding="utf-8",
-    )
     print(f"site -> {site_dir / args.page_name}")
 
 

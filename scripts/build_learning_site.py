@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the learning-dynamics report from real full or smoke-run artifacts."""
+"""Build report/learning.html from a full or smoke run. report/index.html is written by hand."""
 
 import argparse
 import html
@@ -571,21 +571,18 @@ def main():
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     if mode == "complete":
         status_label = "20 / 20 runs complete"
-        hero = "What changes inside a CNN while it learns?"
-        warning = (
-            "Five paired seeds are exploratory, not definitive. Effect sizes and "
-            "intervals matter more than a winner label."
-        )
+        hero = "How four regularization settings change training"
+        warning = "Five seeds per setting: exploratory, not definitive."
     elif mode == "partial":
         status_label = (
             f"{inputs['status']['completed_runs']} / "
             f"{inputs['status']['expected_runs']} runs complete"
         )
-        hero = "The evidence is still accumulating."
+        hero = "Partial results"
         warning = "This page contains partial 30-epoch results. Do not compare conditions yet."
     else:
         status_label = "CUDA pipeline smoke test"
-        hero = "Instrument first. Claim later."
+        hero = "Pipeline smoke test"
         warning = (
             "The visible curves are an actual engineering smoke run, not the "
             "four-condition experiment. No scientific treatment claim is valid yet."
@@ -595,7 +592,7 @@ def main():
         """
         <figure class="figure">
           <img src="assets/learning_events.png" alt="First learning and forgetting summaries">
-          <figcaption>These quantities come from the complete correctness trajectory of every training example.</figcaption>
+          <figcaption>Computed from whether each training example was classified correctly at each epoch.</figcaption>
         </figure>
         """
         if has_learning_summary
@@ -605,7 +602,7 @@ def main():
         """
         <figure class="figure">
           <img src="assets/most_forgotten.png" alt="Most-forgotten CIFAR-10 examples">
-          <figcaption>High forgetting is an operational event count, not evidence of human-like memory.</figcaption>
+          <figcaption>Forgetting counts how often an example goes from correct to incorrect.</figcaption>
         </figure>
         """
         if has_forgotten_grid
@@ -615,7 +612,7 @@ def main():
         """
         <figure class="figure">
           <img src="assets/linear_probes.png" alt="Coarse and fine linear probe results">
-          <figcaption>All fits converged after the disclosed numerical retry. These probes use seed 0 only and measure linear accessibility, not consciousness or a human-like concept.</figcaption>
+          <figcaption>Seed 0 only. Some fits needed a second attempt to converge; see the probe convergence audit.</figcaption>
         </figure>
         """
         if has_probe_plot
@@ -640,7 +637,7 @@ def main():
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Anatomy of Learning in CNNs</title>
+  <title>Learning study: How Regularizers Shape Learning</title>
   <style>
     :root {{
       --ink:#163f4c; --paper:#f3eddf; --white:#fffaf0; --coral:#d95f43;
@@ -661,14 +658,10 @@ def main():
     nav a {{ font:700 12px/1 Arial,sans-serif;text-decoration:none;text-transform:uppercase;letter-spacing:.08em; }}
     nav .brand {{ margin-right:auto;font-family:Georgia,serif;font-size:16px;text-transform:none;letter-spacing:0; }}
     .tag {{ border:1px solid var(--ink);padding:9px 11px;font:11px monospace; }}
-    .hero {{ min-height:690px;display:grid;grid-template-columns:1.5fr .72fr;gap:70px;align-items:center;padding:80px 0; }}
+    .hero {{ padding:80px 0 60px; }}
     .eyebrow {{ color:var(--coral);font:700 12px monospace;letter-spacing:.16em;text-transform:uppercase; }}
     h1 {{ font-size:clamp(55px,7.5vw,104px);line-height:.91;letter-spacing:-.052em;font-weight:500;margin:22px 0 28px; }}
     .lede {{ font-size:23px;line-height:1.48;color:#526f78;max-width:780px; }}
-    .hero-card {{ border:1px solid var(--ink);background:var(--white);box-shadow:13px 13px var(--gold); }}
-    .hero-card h2 {{ font-size:21px;margin:0;padding:20px;border-bottom:1px solid var(--line); }}
-    .hero-card ol {{ margin:0;padding:22px 22px 22px 42px; }}
-    .hero-card li {{ margin:0 0 15px;line-height:1.4; }}
     .warning {{ background:var(--gold);border-block:1px solid var(--ink);padding:20px 0;font:700 15px/1.5 Arial,sans-serif; }}
     section {{ padding:86px 0;border-bottom:1px solid var(--line); }}
     .section-head {{ display:grid;grid-template-columns:120px 1fr;gap:26px;margin-bottom:40px; }}
@@ -712,33 +705,23 @@ def main():
 </head>
 <body>
   <nav><div class="shell">
-    <a class="brand" href="index.html">ML Laboratory / Anatomy of Learning</a>
-    <a href="ablation.html">V1 benchmark</a>
+    <a class="brand" href="index.html">How Regularizers Shape Learning</a>
+    <a href="ablation.html">First study</a>
     <a href="#math">Math</a><a href="#evidence">Evidence</a><a href="#hypotheses">Hypotheses</a>
     <a href="#limits">Limits</a><span class="tag">{html.escape(status_label)}</span>
   </div></nav>
   <main>
     <header class="shell hero">
       <div>
-        <p class="eyebrow">CIFAR-10 / regularization / representation formation</p>
+        <p class="eyebrow">CIFAR-10, 30 epochs, five seeds per setting</p>
         <h1>{html.escape(hero)}</h1>
-        <p class="lede">A log-first study of how a fixed convolutional network learns individual examples, forms class geometry, becomes confident, forgets, and generalizes under four regularization conditions.</p>
+        <p class="lede">One CNN is trained with no added regularizer, weight decay, label smoothing or dropout. This page compares accuracy, calibration, forgetting and how the classes separate inside the network.</p>
       </div>
-      <aside class="hero-card">
-        <h2>The intellectual shift</h2>
-        <ol>
-          <li>Open one update mathematically.</li>
-          <li>Track every example by stable ID.</li>
-          <li>Measure margins and calibration.</li>
-          <li>Measure representation geometry.</li>
-          <li>Compare conditions with paired seeds.</li>
-        </ol>
-      </aside>
     </header>
     <div class="warning"><div class="shell">{html.escape(warning)}</div></div>
 
     <section id="math"><div class="shell">
-      <div class="section-head"><span class="section-no">01 / ONE STEP</span><h2>The training loop is repeated calculus.</h2></div>
+      <div class="section-head"><span class="section-no">01</span><h2>One training step</h2></div>
       <div class="pipeline">
         <div class="step"><b>01</b><span>Image tensor<br>3 x 32 x 32</span></div>
         <div class="step"><b>02</b><span>Convolutions build features</span></div>
@@ -752,32 +735,33 @@ def main():
           <source src="assets/training_loop_manim.mp4" type="video/mp4">
           Your browser cannot play the MP4 animation. Download it below instead.
         </video>
-        <figcaption>A reproducible Manim scene of one coherent numerical training step. The logits, softmax probabilities, cross-entropy, logit derivative, and SGD arithmetic are computed by the scene source rather than drawn as decorative values.</figcaption>
+        <figcaption>One training step with numbers: logits, softmax, cross-entropy, its derivative and the SGD update.</figcaption>
       </figure>
       <h3>The key derivative</h3>
       <div class="equation">p_k = exp(z_k) / sum_j exp(z_j)<br>L = -log(p_y)<br>dL/dz_k = p_k - 1[k = y]<br>dL/dW = (p - y_one_hot) h^T</div>
-      <p>The executed notebook verifies the loss against PyTorch, compares every logit derivative with autograd, checks one actual CNN weight by centered finite differences, and animates 30 real final-layer gradient steps.</p>
-      <div class="downloads"><a href="resnet50-3d.html">Travel through ResNet-50 in 3D</a><a href="resnet50-microscope.html">Inspect real ResNet-50 neurons</a><a href="model-3d.html">Explore the study model in interactive 3D</a><a href="notebooks/one_step_math.html">Open executed math notebook</a><a href="assets/training_loop_manim.mp4">Download Manim animation</a><a href="data/learning_analysis_plan.md">Read frozen analysis plan</a></div>
+      <p>The notebook checks the loss against PyTorch, every logit derivative against autograd, and one CNN weight against finite differences.</p>
+      <div class="downloads"><a href="resnet50-3d.html">ResNet-50 in 3D</a><a href="resnet50-microscope.html">ResNet-50 activations</a><a href="model-3d.html">Study model in 3D</a><a href="notebooks/one_step_math.html">Math notebook</a><a href="assets/training_loop_manim.mp4">Animation (MP4)</a><a href="data/learning_analysis_plan.md">Analysis plan</a></div>
     </div></section>
 
     <section id="evidence"><div class="shell">
-      <div class="section-head"><span class="section-no">02 / TRAJECTORY</span><h2>Accuracy is only one projection of learning.</h2></div>
+      <div class="section-head"><span class="section-no">02</span><h2>Results</h2></div>
       <div class="two">
-        <figure class="figure"><img src="assets/learning_trajectories.png" alt="Actual train and validation trajectories"><figcaption>Lines are generated from the epoch CSV. Full-study bands span the five paired seeds.</figcaption></figure>
-        <figure class="figure"><img src="assets/learning_training.gif" alt="Animated accuracy and calibration trajectories"><figcaption>Accuracy and calibration evolve together but need not improve together.</figcaption></figure>
+        <figure class="figure"><img src="assets/learning_trajectories.png" alt="Actual train and validation trajectories"><figcaption>Lines are means; bands span the five seeds.</figcaption></figure>
+        <figure class="figure"><img src="assets/learning_training.gif" alt="Animated accuracy and calibration trajectories"><figcaption>Accuracy and calibration error by epoch.</figcaption></figure>
       </div>
-      <figure class="figure" style="margin-top:28px"><img src="assets/learning_mechanisms.png" alt="Norm, geometry, calibration, and margin trajectories"><figcaption>Four mechanisms: parameter scale, representation separation, calibration error, and decision margin.</figcaption></figure>
+      <figure class="figure" style="margin-top:28px"><img src="assets/learning_mechanisms.png" alt="Norm, geometry, calibration, and margin trajectories"><figcaption>Parameter norm, class separation, calibration error and decision margin by epoch.</figcaption></figure>
       {optional_learning}
       {optional_forgotten}
       {optional_probes}
-      <h3>Condition-level outcomes</h3>
+      <h3>Results by condition</h3>
       <div class="table-wrap"><table><thead><tr><th>Condition</th><th>Seeds</th>{headings}</tr></thead><tbody>{rows}</tbody></table></div>
-      <h3>Matched-seed treatment effects</h3>
+      <h3>Difference from baseline, same seeds</h3>
       <div class="table-wrap"><table><thead><tr><th>Metric</th><th>Treatment</th><th>Mean difference</th><th>Paired 95% CI</th><th>Holm p</th><th>Significant</th></tr></thead><tbody>{paired_rows(results_dir)}</tbody></table></div>
     </div></section>
 
     <section id="hypotheses"><div class="shell">
-      <div class="section-head"><span class="section-no">03 / BEFORE RESULTS</span><h2>Five claims that can fail.</h2></div>
+      <div class="section-head"><span class="section-no">03</span><h2>Hypotheses</h2></div>
+      <p>Written before any run of this study, but after the results of the <a href="ablation.html">first study</a> were known.</p>
       <div class="cards">
         <article class="card"><b>H1</b><h3>Weight decay</h3><p>Lower parameter norm and higher between/within representation scatter.</p></article>
         <article class="card"><b>H2</b><h3>Label smoothing</h3><p>Lower ECE and NLL even if accuracy changes little.</p></article>
@@ -788,10 +772,10 @@ def main():
     </div></section>
 
     <section id="limits"><div class="shell">
-      <div class="section-head"><span class="section-no">04 / DISCIPLINE</span><h2>What the measurements do not prove.</h2></div>
+      <div class="section-head"><span class="section-no">04</span><h2>Limits</h2></div>
       <div class="two">
-        <div><h3>No cognition claim</h3><p>First-learning and forgetting are operational transitions in predictions. Linear probe accuracy means information is linearly accessible. Neither establishes consciousness, human concepts, or human memory.</p></div>
-        <div><h3>No test-set tuning</h3><p>The 45,000/5,000 split and hypotheses were committed before the v2 test loader was used. The official test set is created only after epoch 30, once per completed run.</p></div>
+        <div><h3>What the terms mean</h3><p>First learning and forgetting are changes in whether a prediction is correct. Probe accuracy means a linear classifier can read the label from a layer.</p></div>
+        <div><h3>Test set</h3><p>The 45,000/5,000 split and hypotheses were committed before the v2 test loader was used. The official test set is created only after epoch 30, once per completed run.</p></div>
         <div><h3>Five seeds are exploratory</h3><p>Examples are not independent treatment replicates. Associations are computed within each run, then compared across paired seeds. A later confirmatory pass needs at least ten pairs.</p></div>
         <div><h3>GroupNorm is separate</h3><p>BatchNorm versus GroupNorm belongs in a normalization-by-batch-size factorial, not in this regularization comparison.</p></div>
       </div>
@@ -800,16 +784,12 @@ def main():
       </div>
     </div></section>
   </main>
-  <footer><div class="shell">Generated {generated} from real local run artifacts / mode: {html.escape(mode)}<br>Static HTML, PNG, GIF, CSV, and an executed notebook. No private credential or checkpoint is published.</div></footer>
+  <footer><div class="shell">Generated {generated}</div></footer>
 </body>
 </html>"""
     page = "\n".join(line.rstrip() for line in page.splitlines())
     (site_dir / "learning.html").write_text(page, encoding="utf-8")
-    (site_dir / "index.html").write_text(page, encoding="utf-8")
-    print(
-        f"learning site ({mode}) -> "
-        f"{site_dir / 'index.html'} and {site_dir / 'learning.html'}"
-    )
+    print(f"learning site ({mode}) -> {site_dir / 'learning.html'}")
 
 
 if __name__ == "__main__":

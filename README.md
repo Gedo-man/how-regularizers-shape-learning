@@ -1,90 +1,47 @@
-# How Regularizers Shape Learning: An Ablation Study
+# How Regularizers Shape Learning
 
-## Project goal
-Study how regularization changes learning dynamics, calibration, and representation formation in a fixed CNN trained on CIFAR-10.
+An ablation study: the same small CNN is trained on CIFAR-10 with weight decay, label smoothing, dropout, or none of them. It compares accuracy, calibration, forgetting and how the classes separate inside the network.
 
-## Real use case
-This is a real benchmark project on a standard dataset. It answers a scientific question about how regularization affects learning behavior, not a synthetic demo scenario.
+## Results
 
-## Current status
-This is a real exploratory study with honest conclusions.
+30 epochs, five seeds per setting, trained from scratch. Means over the seeds:
 
-The project includes:
-- CIFAR-10 data pipeline
-- fixed CNN architecture
-- training and analysis scripts
-- generated results and report outputs
-- an explicit, frozen analysis plan
+| Setting | Test accuracy | Validation ECE | Forgetting events per example |
+| --- | --- | --- | --- |
+| Baseline | 89.28% | 0.043 | 1.27 |
+| Weight decay (5e-4) | 90.65% | 0.024 | 2.07 |
+| Label smoothing (0.1) | 89.78% | 0.071 | 1.13 |
+| Dropout (0.2) | 87.79% | 0.026 | 1.15 |
 
-The core scientific findings are intentionally honest:
-- H2: label smoothing worsened ECE, contrary to the original hypothesis
-- H3: mostly null; no reliable delay in first learning was detected
+ECE is calibration error, lower is better. A forgetting event is a training example going from correct to incorrect.
 
-These are not presented as wins. They are real findings that require a stronger follow-up if the project is to reach confirmatory status.
+The hypotheses were written before these runs, but after the results of the earlier three-seed study were known:
 
-## Dataset
-- Dataset: CIFAR-10
-- Split: deterministic stratified split, 45k train and 5k validation
-- Final evaluation: official test set used only at the end
-- Study design: fixed model + single-factor regularization comparison with paired seeds
+| Hypothesis | Outcome |
+| --- | --- |
+| H1. Weight decay lowers the parameter norm and separates classes more | Both happened |
+| H2. Label smoothing lowers ECE and NLL | Wrong: both got worse on validation data |
+| H3. Dropout delays first learning and may add forgetting | No delay detected; forgetting went down, not up |
+| H4. Animal/vehicle labels are readable before the ten classes | Not settled: animal/vehicle probes score higher at every checkpoint, but also before training, and it is an easier task. One seed only |
+| H5. Often-forgotten examples have smaller margins and sit further from their class centre | Clear for margins (rank correlation about -0.6 to -0.67), weak for distance (0.08 to 0.30) |
 
-## Model and study design
-The model is a fixed CNN / AblationResNet (`src/model.py`), trained from scratch on CIFAR-10: weights start from random initialization and no pretrained weights are used in the study. (The separate ResNet-50 pages in `report/` visualize a pretrained network and are not part of the experiment.)
+An earlier study with three seeds also tested GroupNorm; see `report/ablation.html`.
 
-The architecture stays fixed while the regularization treatment changes. The primary conditions are baseline, weight decay, label smoothing, and dropout. The project keeps the setup strict so the study is about regularization rather than architecture.
+## Limits
 
-## Project structure
-- `README.md` — overview and usage
-- `src/model.py` — model definition
-- `src/train.py` — training loop
-- `src/train_dynamics.py` — dynamics study training
-- `scripts/run_learning_study.py` — sweep orchestration
-- `scripts/analyze_learning_study.py` — analysis entry point
-- `experiments/regularization/analysis_plan.md` — frozen plan
-- `report/` — generated static website output
+- Five seeds is exploratory. A confirming study needs at least ten.
+- One architecture, one dataset, 30 epochs.
+- In the five-seed study the test set was used once per run, at the end. The earlier three-seed study logged test accuracy every epoch.
+- The ResNet-50 pages show a pretrained network. They are not part of the study.
+- The ResNet-50 files keep 8 evenly spaced channels per layer, to keep the repository small.
 
-## Data flow
-1. Load CIFAR-10 and define the deterministic split.
-2. Train the fixed model under each regularization treatment.
-3. Log learning dynamics and calibration metrics.
-4. Compare treatments using paired-seed analysis.
-5. Publish aggregate visualizations and CSV outputs to the report site.
+## Run it
 
-## Important metrics
-The project tracks:
-- accuracy
-- negative log likelihood
-- Brier score
-- ECE
-- forgetting statistics
-- first-learning timing
-- representation geometry
-- robustness under noise and blur conditions
-
-The project treats the current study as exploratory rather than confirmatory.
-
-## Current caveats
-Keep these limits in mind:
-- five seeds are exploratory, not definitive
-- the project should not be framed as a confirmatory finding until there are more paired seeds
-- the architecture is not a production benchmark recipe
-
-## Engineering standards for this project
-- keep the architecture fixed across conditions
-- vary one factor at a time
-- save result files from scripts and use them as the source of truth
-- avoid implying wins from negative or null findings
-- keep exploratory claims separate from confirmatory conclusions
-
-## Setup
 ```bash
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest -q
-```
 
-## Run the study
-```bash
 .venv/bin/python src/train_dynamics.py \
   --config configs/baseline.yaml \
   --seed 0 \
@@ -94,8 +51,21 @@ python -m venv .venv
   --evaluate-test
 ```
 
-## Recommended next move
-If this project is to become stronger evidence, the correct next step is to repeat the study with more paired seeds while keeping the same hypotheses and training setup fixed. The current result is already a real ML benchmark; it just needs the follow-up to reach stronger confirmatory status.
+To see the pages:
 
-## Final assessment
-This is one of the strongest real-data ML projects in the portfolio. It is grounded in a standard dataset and maintains a high standard of scientific honesty. It should be kept as a real, evidence-first machine learning project and not oversold.
+```bash
+python -m http.server 8000 --directory report
+```
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `src/model.py` | The CNN |
+| `src/train_dynamics.py` | Training and logging for the five-seed study |
+| `scripts/run_full_study.sh` | Runs everything: training, statistics, probes, pages |
+| `scripts/run_learning_study.py` | Trains all settings and seeds |
+| `scripts/analyze_learning_study.py` | Statistics |
+| `experiments/regularization/analysis_plan.md` | The plan, written before the five-seed runs |
+| `configs/` | One file per setting |
+| `report/` | The result pages and their data |

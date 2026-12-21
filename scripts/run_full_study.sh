@@ -42,6 +42,3 @@ MPLCONFIGDIR="$ROOT/.mplconfig" "$PYTHON" -m nbconvert \
   --output-dir report/notebooks \
   --output one_step_math \
   notebooks/04_one_step_math.ipynb
-
-"$PYTHON" scripts/publish_hf.py \
-  --message "Publish 30-epoch learning-dynamics study"

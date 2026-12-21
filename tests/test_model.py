@@ -37,11 +37,11 @@ def test_named_feature_shapes():
     assert features["pooled"].shape == (2, 256)
 
 
-def test_param_count_reasonable():
+def test_param_count():
     config = {"num_classes": 10, "norm_type": "batchnorm", "dropout_p": 0.0}
     model = build_model(config)
     n_params = sum(p.numel() for p in model.parameters())
-    assert 100_000 < n_params < 20_000_000, f"suspicious param count: {n_params}"
+    assert n_params == 1_227_594, f"unexpected param count: {n_params}"
     print(f"PASS: param count check ({n_params:,} params)")
 
 
@@ -61,6 +61,6 @@ def test_dropout_changes_output_in_train_mode():
 if __name__ == "__main__":
     test_forward_pass_shapes()
     test_named_feature_shapes()
-    test_param_count_reasonable()
+    test_param_count()
     test_dropout_changes_output_in_train_mode()
     print("\nall sanity checks passed")
