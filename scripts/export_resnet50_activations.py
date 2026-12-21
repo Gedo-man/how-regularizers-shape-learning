@@ -58,6 +58,24 @@ IMAGES = [
 ]
 
 
+CHANNELS_PER_TENSOR = 8
+
+
+def stored_channels(count: int) -> list[int]:
+    """Pick evenly spaced channels to publish, keeping the browser files small.
+
+    Always includes the channel the 3D page draws, floor(0.37 * count).
+    """
+    if count <= CHANNELS_PER_TENSOR:
+        return list(range(count))
+    step = (count - 1) / (CHANNELS_PER_TENSOR - 1)
+    channels = [round(i * step) for i in range(CHANNELS_PER_TENSOR)]
+    shown = int(count * 0.37)
+    nearest = min(range(1, CHANNELS_PER_TENSOR - 1), key=lambda i: abs(channels[i] - shown))
+    channels[nearest] = shown
+    return channels
+
+
 def display_crop(image: Image.Image) -> Image.Image:
     return Compose([Resize(232), CenterCrop(224)])(image)
 
@@ -83,6 +101,9 @@ def main() -> None:
 
     def append_record(name: str, module: str, array: np.ndarray) -> None:
         encoded, low, high = quantize(array)
+        channels = stored_channels(array.shape[0]) if array.ndim == 3 else None
+        if channels is not None:
+            encoded = encoded[channels]
         offset = len(payload)
         payload.extend(encoded.tobytes(order="C"))
         records.append(
@@ -94,6 +115,7 @@ def main() -> None:
                 "length": int(encoded.size),
                 "min": low,
                 "max": high,
+                **({"channels": channels} if channels is not None else {}),
             }
         )
 
@@ -130,7 +152,7 @@ def main() -> None:
         "parameters": sum(parameter.numel() for parameter in model.parameters()),
         "input_shape": [3, 224, 224],
         "classes": len(categories),
-        "encoding": "uint8 linear quantization per tensor",
+        "encoding": "uint8 linear quantization per tensor; 'channels' lists the stored channels",
         "stem": {
             "kernel_shape": list(model.conv1.weight.shape),
             "kernel": model.conv1.weight.detach().cpu().flatten().tolist(),
