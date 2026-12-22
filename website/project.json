@@ -1,0 +1,37 @@
+{
+  "slug": "how-regularizers-shape-learning",
+  "name": "Regularizers",
+  "title": "How regularizers change what a CNN learns",
+  "summary": "The same small CNN is trained on CIFAR-10 with weight decay, label smoothing, dropout, or none of them, to see how each changes the way it learns.",
+  "result": "Weight decay gave the best test accuracy: 90.65%, against 89.28% without it.",
+  "links": {
+    "code": "https://github.com/Gedo-man/how-regularizers-shape-learning",
+    "site": "https://gedo-man.github.io/how-regularizers-shape-learning/"
+  },
+  "skills": [
+    "Python",
+    "PyTorch",
+    "Ablation study",
+    "Calibration",
+    "Statistics"
+  ],
+  "date": "2026",
+  "sections": [
+    {
+      "title": "How it works",
+      "body": "Everything stays fixed except the regularizer. Each setting is trained five times for 30 epochs and compared with the baseline run that has the same seed."
+    },
+    {
+      "title": "Measured",
+      "body": "Weight decay raised accuracy but also made the network forget training images more often. Label smoothing made calibration worse, the opposite of the prediction."
+    },
+    {
+      "title": "Not solved yet",
+      "body": "It is one small network on one dataset with five runs per setting. That is enough to explore, not to confirm."
+    }
+  ],
+  "cover": {
+    "src": "images/preview.png",
+    "alt": "Test accuracy of the four settings, with the five runs of each"
+  }
+}
