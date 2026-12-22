@@ -17,7 +17,7 @@
     <a class="brand" href="index.html">How Regularizers Shape Learning</a>
     <a href="index.html" aria-current="page">Study</a>
     <a href="resnet50.html">Appendix: ResNet-50</a>
-    <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning">Code</a>
+    <a href="https://github.com/Gedo-man/how-regularizers-shape-learning">Code</a>
     <button class="theme" type="button">Dark</button>
   </nav></header>
   <div class="page">
@@ -37,7 +37,7 @@
 <h1>How Regularizers Shape Learning</h1>
 <p class="lead">The same small network is trained on CIFAR-10 with weight decay, label smoothing, dropout, or none of them. This page compares what each one changes while the network learns, not only where it ends up.</p>
 <p class="byline">Akhil Mavallapalli, 2026</p>
-<p class="links"><a class="button main" href="#results">Results</a><a class="button" href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning">Code</a><a class="button" href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/tree/main/results/learning_dynamics_v1">Data</a><a class="button" href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/51e36a2/experiments/regularization/analysis_plan.md">Analysis plan</a></p>
+<p class="links"><a class="button main" href="#results">Results</a><a class="button" href="https://github.com/Gedo-man/how-regularizers-shape-learning">Code</a><a class="button" href="https://github.com/Gedo-man/how-regularizers-shape-learning/tree/main/results/learning_dynamics_v1">Data</a><a class="button" href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/51e36a2/experiments/regularization/analysis_plan.md">Analysis plan</a></p>
 </div>
 <section>
 <h2 id="summary">Summary</h2>
@@ -62,7 +62,7 @@
 <p>All settings share one network, a small ResNet with 1,227,594 parameters.</p>
 <figure>
 <ol class="flow"><li><b>Image</b>3 × 32 × 32</li><li><b>First convolution</b>64 × 32 × 32</li><li><b>Stage 1</b>64 × 32 × 32</li><li><b>Stage 2</b>128 × 16 × 16</li><li><b>Stage 3</b>256 × 8 × 8</li><li><b>Average</b>256 numbers</li><li><b>Classifier</b>10 scores</li></ol>
-<figcaption><b>Figure 1.</b> The network, with the size of the output at each step (channels × height × width). Each stage is one residual block: two 3 × 3 convolutions plus a shortcut. Code: <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/51e36a2/src/model.py#L27-L91">model.py</a></figcaption>
+<figcaption><b>Figure 1.</b> The network, with the size of the output at each step (channels × height × width). Each stage is one residual block: two 3 × 3 convolutions plus a shortcut. Code: <a href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/51e36a2/src/model.py#L27-L91">model.py</a></figcaption>
 </figure>
 <div class="table"><table>
 <caption><b>Table 2.</b> What stays the same in every run.</caption>
@@ -80,7 +80,7 @@
 <div class="eq"><math display="block"><mrow><msub><mi>q</mi><mi>k</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo stretchy="false">)</mo><mspace width=".2em"/><msub><mi>y</mi><mi>k</mi></msub><mo>+</mo><mfrac><mrow><mi>ε</mi></mrow><mrow><mi>K</mi></mrow></mfrac><mo>,</mo><mspace width="1.6em"/><mi>ε</mi><mo>=</mo><mn>0.1</mn></mrow></math></div>
 <p>The right class then has a target of 0.91 and every other class 0.01.</p>
 <p><b>Dropout</b> switches off whole feature maps at random during training, here with probability 0.2 inside each residual block, and scales up the rest to make up for it. It is off during evaluation.</p>
-<p class="source">Settings: <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/tree/51e36a2/configs">configs/</a>. Training loop: <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/51e36a2/src/train_dynamics.py">train_dynamics.py</a></p>
+<p class="source">Settings: <a href="https://github.com/Gedo-man/how-regularizers-shape-learning/tree/51e36a2/configs">configs/</a>. Training loop: <a href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/51e36a2/src/train_dynamics.py">train_dynamics.py</a></p>
 </section>
 <section>
 <h2 id="measures">Measures</h2>
@@ -99,7 +99,7 @@
 <dd>The score of the right class minus the best other score, <math><mrow><msub><mi>z</mi><mi>y</mi></msub><mo>−</mo><munder><mi>max</mi><mrow><mi>k</mi><mo>≠</mo><mi>y</mi></mrow></munder><msub><mi>z</mi><mi>k</mi></msub></mrow></math>. It is negative when the answer is wrong.</dd>
 </dl>
 <p>Differences are taken between runs with the same seed. The bars are 95% Student-t intervals over the five differences. P-values use a paired t-test with Holm's correction within each measure.</p>
-<p class="source">Code: <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/51e36a2/src/analysis/calibration.py">calibration.py</a>, <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/51e36a2/src/analysis/learning_dynamics.py">learning_dynamics.py</a>, <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/51e36a2/src/analysis/representation_geometry.py">representation_geometry.py</a>, <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/51e36a2/scripts/analyze_learning_study.py">analyze_learning_study.py</a></p>
+<p class="source">Code: <a href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/51e36a2/src/analysis/calibration.py">calibration.py</a>, <a href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/51e36a2/src/analysis/learning_dynamics.py">learning_dynamics.py</a>, <a href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/51e36a2/src/analysis/representation_geometry.py">representation_geometry.py</a>, <a href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/51e36a2/scripts/analyze_learning_study.py">analyze_learning_study.py</a></p>
 </section>
 <section>
 <h2 id="results">Results</h2>
@@ -165,13 +165,13 @@
 <li>One network, one dataset, 30 epochs. Other sizes or longer training may change the order.</li>
 <li>Each regularizer was tried at one strength, and none was tuned. A different dropout rate or smoothing value could do better.</li>
 <li>The probes and Figure 9 use seed 0 only.</li>
-<li>33 of the 240 probe fits first stopped before converging. They were refitted with more steps, which changed accuracy by at most 0.16 points: <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/51e36a2/experiments/regularization/probe_convergence_audit.md">audit note</a>.</li>
+<li>33 of the 240 probe fits first stopped before converging. They were refitted with more steps, which changed accuracy by at most 0.16 points: <a href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/51e36a2/experiments/regularization/probe_convergence_audit.md">audit note</a>.</li>
 <li>The plan promised a nearest-neighbour measure. The code exists, but no result was saved.</li>
 </ul>
 </section>
 <section>
 <h2 id="reproduce">Reproduce it</h2>
-<pre><code>git clone https://github.com/ak-kalashnikov/how-regularizers-shape-learning
+<pre><code>git clone https://github.com/Gedo-man/how-regularizers-shape-learning
 cd how-regularizers-shape-learning
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt
@@ -181,11 +181,11 @@ python -m venv .venv
 bash scripts/run_full_study.sh</code></pre>
 <p>The saved runs took about nine minutes each, about three hours in total, on the machine they were trained on. CIFAR-10 is downloaded on first use.</p>
 <div class="table"><table><caption><b>Table 5.</b> The files behind this page. The charts read them directly.</caption><tbody>
-<tr><td><a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/main/results/learning_dynamics_v1/run_summary.csv">run_summary.csv</a></td><td>One row per run: every final number</td></tr>
-<tr><td><a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/main/results/learning_dynamics_v1/epoch_log.csv">epoch_log.csv</a></td><td>One row per run and epoch</td></tr>
-<tr><td><a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/main/results/learning_dynamics_v1/paired_comparisons.csv">paired_comparisons.csv</a></td><td>Differences from the baseline, intervals and p-values</td></tr>
-<tr><td><a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/main/results/learning_dynamics_v1/representation_results.csv">representation_results.csv</a></td><td>Probes and class geometry, seed 0</td></tr>
-<tr><td><a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/main/results/learning_dynamics_v1/reliability.csv">reliability.csv</a></td><td>Confidence bins for Figure 5</td></tr>
+<tr><td><a href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/main/results/learning_dynamics_v1/run_summary.csv">run_summary.csv</a></td><td>One row per run: every final number</td></tr>
+<tr><td><a href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/main/results/learning_dynamics_v1/epoch_log.csv">epoch_log.csv</a></td><td>One row per run and epoch</td></tr>
+<tr><td><a href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/main/results/learning_dynamics_v1/paired_comparisons.csv">paired_comparisons.csv</a></td><td>Differences from the baseline, intervals and p-values</td></tr>
+<tr><td><a href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/main/results/learning_dynamics_v1/representation_results.csv">representation_results.csv</a></td><td>Probes and class geometry, seed 0</td></tr>
+<tr><td><a href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/main/results/learning_dynamics_v1/reliability.csv">reliability.csv</a></td><td>Confidence bins for Figure 5</td></tr>
 </tbody></table></div>
 <h3>References</h3>
 <ul>
@@ -198,7 +198,7 @@ bash scripts/run_full_study.sh</code></pre>
 </section>
     </main>
   </div>
-  <footer><p>Code under the <a href="https://github.com/ak-kalashnikov/how-regularizers-shape-learning/blob/main/LICENSE">MIT licence</a>. Images of small objects are from <a href="https://www.cs.toronto.edu/~kriz/cifar.html">CIFAR-10</a> (Krizhevsky, 2009).</p></footer>
+  <footer><p>Code under the <a href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/main/LICENSE">MIT licence</a>. Images of small objects are from <a href="https://www.cs.toronto.edu/~kriz/cifar.html">CIFAR-10</a> (Krizhevsky, 2009).</p></footer>
   <script type="module" src="study.js"></script>
 </body>
 </html>
