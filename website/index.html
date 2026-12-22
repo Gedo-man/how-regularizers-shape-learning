@@ -5,8 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How Regularizers Shape Learning</title>
   <meta name="description" content="A small CNN trained on CIFAR-10 with weight decay, label smoothing, dropout or none of them, five seeds each.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%2314579c' d='M0 5h2v3H0zM3 3h2v5H3zM6 0h2v8H6z'/></svg>">
-  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%23111111' d='M0 5h2v3H0zM3 3h2v5H3zM6 0h2v8H6z'/></svg>">
+  <meta name="author" content="Akhil Mavallapalli">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="How Regularizers Shape Learning">
+  <meta property="og:description" content="A small CNN trained on CIFAR-10 with weight decay, label smoothing, dropout or none of them, five seeds each.">
+  <meta property="og:url" content="https://gedo-man.github.io/how-regularizers-shape-learning/">
+  <meta property="og:image" content="https://gedo-man.github.io/how-regularizers-shape-learning/images/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- always light, unless the visitor has pressed the Dark button -->
+  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || "light";</script>
   <link rel="stylesheet" href="style.css">
   <style>.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: .8rem; font: .88rem/1.4 var(--sans); } .grid img { width: 100%; image-rendering: pixelated; }</style>
   <script type="module" src="site.js"></script>
@@ -22,7 +30,7 @@
   </nav></header>
   <div class="page">
     <aside class="toc" aria-label="On this page"><ol>
-      <li><a href="#summary">Summary</a></li>
+      <li><a href="#abstract">Abstract</a></li>
       <li><a href="#question">Question</a></li>
       <li><a href="#setup">Setup</a></li>
       <li><a href="#measures">Measures</a></li>
@@ -31,6 +39,7 @@
       <li><a href="#first">The first study</a></li>
       <li><a href="#limits">Limits</a></li>
       <li><a href="#reproduce">Reproduce it</a></li>
+      <li><a href="#cite">Cite</a></li>
     </ol></aside>
     <main id="main">
 <div class="title">
@@ -40,13 +49,15 @@
 <p class="links"><a class="button main" href="#results">Results</a><a class="button" href="https://github.com/Gedo-man/how-regularizers-shape-learning">Code</a><a class="button" href="https://github.com/Gedo-man/how-regularizers-shape-learning/tree/main/results/learning_dynamics_v1">Data</a><a class="button" href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/51e36a2/experiments/regularization/analysis_plan.md">Analysis plan</a></p>
 </div>
 <section>
-<h2 id="summary">Summary</h2>
+<div class="abstract">
+<h2 id="abstract">Abstract</h2>
 <ul>
 <li><b>Weight decay</b> gave the best test accuracy, 90.65% against 89.28% for the baseline. It also made training examples flip from right to wrong more often, 2.07 times on average against 1.27.</li>
 <li><b>Label smoothing</b> made calibration worse, the opposite of what was predicted. The network became too unsure of itself.</li>
 <li><b>Dropout</b> lowered accuracy to 87.79% in this 30-epoch recipe, but its confidence matched its accuracy better than the baseline's.</li>
 </ul>
 <p>Every setting was trained five times. That is enough to explore, not to confirm: see <a href="#limits">Limits</a>.</p>
+</div>
 <div class="table"><table>
 <caption><b>Table 1.</b> Means over five seeds after 30 epochs. ECE, NLL and forgetting are explained under <a href="#measures">Measures</a>. Lower is better for both ECE and NLL.</caption>
 <thead><tr><th>Setting</th><th class="num">Test accuracy</th><th class="num">Validation ECE</th><th class="num">Validation NLL</th><th class="num">Forgetting per image</th><th class="num">Never learned</th></tr></thead>
@@ -196,6 +207,15 @@ bash scripts/run_full_study.sh</code></pre>
 <li>Toneva et al. (2019). <a href="https://arxiv.org/abs/1812.05159"><i>An Empirical Study of Example Forgetting during Deep Neural Network Learning.</i></a></li>
 </ul>
 </section>
+      <section>
+        <h2 id="cite">Cite</h2>
+        <pre><code>@software{how_regularizers_shape_learning,
+  title  = {How Regularizers Shape Learning},
+  author = {Akhil Mavallapalli},
+  year   = {2026},
+  url    = {https://github.com/Gedo-man/how-regularizers-shape-learning}
+}</code></pre>
+      </section>
     </main>
   </div>
   <footer><p>Code under the <a href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/main/LICENSE">MIT licence</a>. Images of small objects are from <a href="https://www.cs.toronto.edu/~kriz/cifar.html">CIFAR-10</a> (Krizhevsky, 2009).</p></footer>

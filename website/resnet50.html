@@ -5,8 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inside a pretrained ResNet-50 · How Regularizers Shape Learning</title>
   <meta name="description" content="What each layer of a pretrained ResNet-50 computes for five photos.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%2314579c' d='M0 5h2v3H0zM3 3h2v5H3zM6 0h2v8H6z'/></svg>">
-  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%23111111' d='M0 5h2v3H0zM3 3h2v5H3zM6 0h2v8H6z'/></svg>">
+  <meta name="author" content="Akhil Mavallapalli">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Inside a pretrained ResNet-50">
+  <meta property="og:description" content="What each layer of a pretrained ResNet-50 computes for five photos.">
+  <meta property="og:url" content="https://gedo-man.github.io/how-regularizers-shape-learning/resnet50.html">
+  <meta property="og:image" content="https://gedo-man.github.io/how-regularizers-shape-learning/images/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- always light, unless the visitor has pressed the Dark button -->
+  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || "light";</script>
   <link rel="stylesheet" href="style.css">
   <style>.look { display: grid; gap: 1.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); align-items: start; } .look img { width: 14rem; } .look .note { margin: .4rem 0 0; } .maps { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); font: .86rem/1.4 var(--sans); color: var(--soft); min-height: 22rem; align-content: start; } .maps canvas { width: 100%; image-rendering: pixelated; display: block; }</style>
   <script type="module" src="site.js"></script>
