@@ -5,7 +5,6 @@ from __future__ import annotations
 import numpy as np
 from manim import (
     BLUE_D,
-    BLUE_E,
     Create,
     DOWN,
     FadeIn,
@@ -15,13 +14,11 @@ from manim import (
     MathTex,
     ManimColor,
     MovingCameraScene,
-    ORIGIN,
     Rectangle,
     ReplacementTransform,
     RIGHT,
     Square,
     Text,
-    Transform,
     UP,
     VGroup,
     ValueTracker,

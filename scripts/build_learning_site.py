@@ -23,7 +23,6 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.lines import Line2D
 from torchvision import datasets
 
-from data import CIFAR10_CLASSES
 
 
 COLORS = {

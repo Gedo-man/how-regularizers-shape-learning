@@ -9,7 +9,6 @@ by an incidental architecture change. Do not "improve" the architecture
 mid-study — if you want to study architecture, that's a different,
 separate ablation with its own fixed regularization settings.
 """
-import torch
 import torch.nn as nn
 
 
