@@ -30,7 +30,7 @@
   </nav></header>
   <div class="page">
     <aside class="toc" aria-label="On this page"><ol>
-      <li><a href="#abstract">Abstract</a></li>
+      <li><a href="#tldr">TL;DR</a></li>
       <li><a href="#question">Question</a></li>
       <li><a href="#setup">Setup</a></li>
       <li><a href="#measures">Measures</a></li>
@@ -49,15 +49,9 @@
 <p class="links"><a class="button main" href="#results">Results</a><a class="button" href="https://github.com/Gedo-man/how-regularizers-shape-learning">Code</a><a class="button" href="https://github.com/Gedo-man/how-regularizers-shape-learning/tree/main/results/learning_dynamics_v1">Data</a><a class="button" href="https://github.com/Gedo-man/how-regularizers-shape-learning/blob/51e36a2/experiments/regularization/analysis_plan.md">Analysis plan</a></p>
 </div>
 <section>
-<div class="abstract">
-<h2 id="abstract">Abstract</h2>
-<ul>
-<li><b>Weight decay</b> gave the best test accuracy, 90.65% against 89.28% for the baseline. It also made training examples flip from right to wrong more often, 2.07 times on average against 1.27.</li>
-<li><b>Label smoothing</b> made calibration worse, the opposite of what was predicted. The network became too unsure of itself.</li>
-<li><b>Dropout</b> lowered accuracy to 87.79% in this 30-epoch recipe, but its confidence matched its accuracy better than the baseline's.</li>
-</ul>
-<p>Every setting was trained five times. That is enough to explore, not to confirm: see <a href="#limits">Limits</a>.</p>
-</div>
+<div class="tldr">
+          <h2 id="tldr">TL;DR</h2>
+        </div>
 <div class="table"><table>
 <caption><b>Table 1.</b> Means over five seeds after 30 epochs. ECE, NLL and forgetting are explained under <a href="#measures">Measures</a>. Lower is better for both ECE and NLL.</caption>
 <thead><tr><th>Setting</th><th class="num">Test accuracy</th><th class="num">Validation ECE</th><th class="num">Validation NLL</th><th class="num">Forgetting per image</th><th class="num">Never learned</th></tr></thead>
