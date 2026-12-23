@@ -1,7 +1,5 @@
 # How Regularizers Shape Learning
 
-**Live website:** https://gedo-man.github.io/how-regularizers-shape-learning/
-
 An ablation study: the same small CNN is trained on CIFAR-10 with weight decay, label smoothing, dropout, or none of them. It compares accuracy, calibration, forgetting and how the classes separate inside the network.
 
 ## Results
