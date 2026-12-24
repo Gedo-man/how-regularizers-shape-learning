@@ -2,32 +2,32 @@
   "slug": "how-regularizers-shape-learning",
   "name": "Regularizers",
   "title": "How regularizers change what a CNN learns",
-  "summary": "The same small CNN is trained on CIFAR-10 with weight decay, label smoothing, dropout, or none of them, to see how each changes the way it learns.",
-  "result": "Weight decay gave the best test accuracy: 90.65%, against 89.28% without it.",
+  "summary": "A regularizer is a change to training that is meant to stop a network from fitting its training images too closely. Most comparisons ask which one scores highest. This one asks how each changes what a small image network learns, what it forgets, and whether its confidence can be trusted.",
+  "result": "Weight decay did best on CIFAR-10: 90.65%, against 89.28% without it, over 5 runs.",
   "links": {
     "code": "https://github.com/Gedo-man/how-regularizers-shape-learning",
     "site": "https://gedo-man.github.io/how-regularizers-shape-learning/"
   },
   "skills": [
-    "Python",
     "PyTorch",
     "Ablation study",
+    "Statistics",
     "Calibration",
-    "Statistics"
+    "Python"
   ],
   "date": "2026",
   "sections": [
     {
       "title": "How it works",
-      "body": "Everything stays fixed except the regularizer. Each setting is trained five times for 30 epochs and compared with the baseline run that has the same seed."
+      "body": "The same network is trained on CIFAR-10 with weight decay, label smoothing, dropout, or none of them. Everything else stays fixed. Each setting is trained five times for 30 epochs and compared with the plain run that has the same random seed."
     },
     {
       "title": "Measured",
-      "body": "Weight decay raised accuracy but also made the network forget training images more often. Label smoothing made calibration worse, the opposite of the prediction."
+      "body": "Label smoothing scored 89.78% and dropout 87.79%. Weight decay had the best accuracy but also the most forgetting: 2.07 times per training image, against 1.27 without it. Label smoothing was predicted to make the network's confidence more honest. It did the opposite: calibration error rose from 0.043 to 0.071. On noisy images the order changed, and weight decay was the worst."
     },
     {
       "title": "Not solved yet",
-      "body": "It is one small network on one dataset with five runs per setting. That is enough to explore, not to confirm."
+      "body": "This is one small network on one dataset, with one strength of each regularizer. Five runs are enough to explore, not to confirm. The study's own plan asks for at least ten."
     }
   ],
   "cover": {
